@@ -20,4 +20,11 @@ class RequestFactoryTest extends TestCase
         $sut = new RequestFactory();
         $this->assertSame($expected, $sut->baseUri());
     }
+
+    public function test_new_instance_has_expected_custom_base_uri(): void
+    {
+        $expected = 'https://track.agilogistics.net';
+        $sut = new RequestFactory($expected);
+        $this->assertSame($expected, $sut->baseUri());
+    }
 }
