@@ -12,9 +12,9 @@ class RequestFactory
 
     protected string $baseUri;
 
-    public function __construct()
+    public function __construct(?string $baseUri = null)
     {
-        $this->baseUri = self::DEFAULT_BASE_URI;
+        $this->baseUri = $baseUri ?? self::DEFAULT_BASE_URI;
     }
 
     public function makeLoginRequest(string $token): RequestInterface
