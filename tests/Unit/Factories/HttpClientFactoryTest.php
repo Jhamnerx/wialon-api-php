@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Factories;
+
+use Http\Discovery\ClassDiscovery;
+use Http\Discovery\Strategy\MockClientStrategy;
+use PHPUnit\Framework\Assert;
+use Psr\Http\Client\ClientInterface;
+use Xint0\WialonPhp\Factories\HttpClientFactory;
+use PHPUnit\Framework\TestCase;
+
+/** @covers \Xint0\WialonPhp\Factories\HttpClientFactory */
+class HttpClientFactoryTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        ClassDiscovery::prependStrategy(MockClientStrategy::class);
+    }
+
+    public function test_make_method_returns_http_client_interface(): void
+    {
+        $sut = new HttpClientFactory();
+        $actual = $sut->make();
+        Assert::assertInstanceOf(ClientInterface::class, $actual);
+    }
+}
