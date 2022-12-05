@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use Http\Discovery\ClassDiscovery;
 use Http\Discovery\Strategy\MockClientStrategy;
+use Http\Mock\Client;
 use PHPUnit\Framework\Assert;
 use Psr\Http\Client\ClientInterface;
 use Xint0\WialonPhp\Wialon;
@@ -31,5 +32,12 @@ class WialonTest extends TestCase
         $sut = new Wialon('test');
         $actual = $sut->httpClient();
         Assert::assertInstanceOf(ClientInterface::class, $actual);
+    }
+
+    public function test_uses_http_client_when_specified(): void
+    {
+        $httpClient = new Client();
+        $sut = new Wialon('test', $httpClient);
+        $this->assertSame($httpClient, $sut->httpClient());
     }
 }
