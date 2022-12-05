@@ -55,4 +55,30 @@ class RequestFactoryTest extends TestCase
 
         $this->assertSame($expected, (string)$actual->getBody());
     }
+
+    public function test_make_search_items_request_returns_request_interface_with_expected_body(): void
+    {
+        $session_id = 'test_session_id';
+        $params = [
+            'spec' => [
+                'itemsType' => 'avl_unit',
+                'propName' => 'sys_name',
+                'propValueMask' => 'test',
+                'sortType' => '',
+                'propType' => '',
+            ],
+            'force' => 1,
+            'flags' => 0x411,
+            'from' => 0,
+            'to' => 0,
+            'or_logic' => false,
+        ];
+        $expected = 'svc=' . urlencode('core/search_items') .
+            '&params=' . urlencode(json_encode($params)) .
+            '&sid=' . urlencode($session_id);
+        $sut = new RequestFactory();
+
+        $actual = $sut->makeSearchItemsRequest($params, $session_id);
+        $this->assertSame($expected, (string)$actual->getBody());
+    }
 }
