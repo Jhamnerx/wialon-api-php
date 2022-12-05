@@ -9,7 +9,7 @@ class Wialon
 {
     private ClientInterface $httpClient;
 
-    public function __construct(string $token, ?ClientInterface $client = null)
+    public function __construct(?ClientInterface $client = null)
     {
         $this->initializeHttpClient($client);
     }

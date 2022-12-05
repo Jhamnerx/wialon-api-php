@@ -23,13 +23,13 @@ class WialonTest extends TestCase
 
     public function test_create_instance(): void
     {
-        $sut = new Wialon('test');
+        $sut = new Wialon();
         Assert::assertNotNull($sut);
     }
 
     public function test_creates_default_http_client_when_not_specified(): void
     {
-        $sut = new Wialon('test');
+        $sut = new Wialon();
         $actual = $sut->httpClient();
         Assert::assertInstanceOf(ClientInterface::class, $actual);
     }
@@ -37,7 +37,7 @@ class WialonTest extends TestCase
     public function test_uses_http_client_when_specified(): void
     {
         $httpClient = new Client();
-        $sut = new Wialon('test', $httpClient);
+        $sut = new Wialon($httpClient);
         $this->assertSame($httpClient, $sut->httpClient());
     }
 }
