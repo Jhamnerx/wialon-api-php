@@ -11,7 +11,7 @@ class Wialon
 
     public function __construct(string $token, ?ClientInterface $client = null)
     {
-        $this->initializeHttpClient();
+        $this->initializeHttpClient($client);
     }
 
     public function httpClient(): ClientInterface
@@ -19,8 +19,13 @@ class Wialon
         return $this->httpClient;
     }
 
-    private function initializeHttpClient(): void
+    private function initializeHttpClient(?ClientInterface $client = null): void
     {
+        if ($client instanceof ClientInterface) {
+            $this->httpClient = $client;
+            return;
+        }
+
         $factory = new HttpClientFactory();
         $this->httpClient = $factory->make();
     }
