@@ -27,4 +27,32 @@ class RequestFactoryTest extends TestCase
         $sut = new RequestFactory($expected);
         $this->assertSame($expected, $sut->baseUri());
     }
+
+    public function test_make_login_request_returns_request_interface_with_post_http_method(): void
+    {
+        $token = 'test_token';
+        $sut = new RequestFactory();
+        $actual = $sut->makeLoginRequest($token);
+        $this->assertSame('POST', $actual->getMethod());
+    }
+
+    public function test_make_login_request_returns_request_interface_with_expected_body(): void
+    {
+        $token = 'test_token';
+        $expected = 'svc=' . urlencode('token/login') . '&params=' . urlencode(json_encode(compact('token')));
+        $sut = new RequestFactory();
+        $actual = $sut->makeLoginRequest($token);
+
+        $this->assertSame($expected, (string)$actual->getBody());
+    }
+
+    public function test_make_logout_request_returns_request_interface_with_expected_body(): void
+    {
+        $session_id = 'test_session_id';
+        $expected = 'svc=' . urlencode('core/logout') . '&params=' . urlencode('{}') . '&sid=' . urlencode($session_id);
+        $sut = new RequestFactory();
+        $actual = $sut->makeLogoutRequest($session_id);
+
+        $this->assertSame($expected, (string)$actual->getBody());
+    }
 }
