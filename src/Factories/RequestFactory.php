@@ -48,6 +48,14 @@ class RequestFactory
         return $this->requestFactory->createRequest('POST', $uri)->withBody($body);
     }
 
+    public function makeSearchItemsRequest(array $params, string $session_id): RequestInterface
+    {
+        $uri = $this->uriFactory->createUri($this->baseUri);
+        $content = self::encodeParams($this->getSearchItemsRequestParams($params, $session_id));
+        $body = $this->streamFactory->createStream($content);
+        return $this->requestFactory->createRequest('POST', $uri)->withBody($body);
+    }
+
     private static function encodeParams(array $params): string
     {
         return join(
@@ -73,6 +81,15 @@ class RequestFactory
         return [
             'svc' => 'core/logout',
             'params' => '{}',
+            'sid' => $session_id,
+        ];
+    }
+
+    private function getSearchItemsRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'core/search_items',
+            'params' => json_encode($params),
             'sid' => $session_id,
         ];
     }
