@@ -36,6 +36,20 @@ class RequestFactoryTest extends TestCase
         $this->assertSame('POST', $actual->getMethod());
     }
 
+    public function test_make_login_request_returns_request_interface_with_expected_headers(): void
+    {
+        $token = 'test_token';
+        $expected = [
+            'Host' => ['hst-api.wialon.com'],
+            'Accept' => ['application/json'],
+            'Content-Type' => ['application/x-www-form-urlencoded'],
+        ];
+        $sut = new RequestFactory();
+        $actual = $sut->makeLoginRequest($token);
+
+        $this->assertSame($expected, $actual->getHeaders());
+    }
+
     public function test_make_login_request_returns_request_interface_with_expected_body(): void
     {
         $token = 'test_token';
