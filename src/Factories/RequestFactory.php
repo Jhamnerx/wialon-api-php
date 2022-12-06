@@ -8,60 +8,41 @@ use Http\Discovery\Psr17FactoryDiscovery;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
-use Psr\Http\Message\UriFactoryInterface;
+use Psr\Http\Message\UriInterface;
 
 class RequestFactory
 {
     private const DEFAULT_BASE_URI = 'https://hst-api.wialon.com/wialon/ajax.html';
 
-    protected string $baseUri;
+    protected UriInterface $baseUri;
     protected RequestFactoryInterface $requestFactory;
-    protected UriFactoryInterface $uriFactory;
     protected StreamFactoryInterface $streamFactory;
 
     public function __construct(?string $baseUri = null)
     {
-        $this->baseUri = $baseUri ?? self::DEFAULT_BASE_URI;
-        $this->uriFactory = Psr17FactoryDiscovery::findUriFactory();
+        $this->initializeBaseUri($baseUri);
         $this->requestFactory = Psr17FactoryDiscovery::findRequestFactory();
         $this->streamFactory = Psr17FactoryDiscovery::findStreamFactory();
     }
 
-    public function baseUri(): string
+    public function baseUri(): UriInterface
     {
         return $this->baseUri;
     }
 
     public function makeLoginRequest(string $token): RequestInterface
     {
-        $uri = $this->uriFactory->createUri($this->baseUri);
-        $content = self::encodeParams($this->getLoginRequestParams($token));
-        $body = $this->streamFactory->createStream($content);
-        return $this->requestFactory
-            ->createRequest('POST', $uri)
-            ->withHeader('Accept', 'application/json')
-            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
-            ->withBody($body);
+        return $this->makeRequest(self::encodeParams($this->getLoginRequestParams($token)));
     }
 
     public function makeLogoutRequest(string $session_id): RequestInterface
     {
-        $uri = $this->uriFactory->createUri($this->baseUri);
-        $content = self::encodeParams($this->getLogoutRequestParams($session_id));
-        $body = $this->streamFactory->createStream($content);
-        return $this->requestFactory
-            ->createRequest('POST', $uri)
-            ->withHeader('Accept', 'application/json')
-            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
-            ->withBody($body);
+        return $this->makeRequest(self::encodeParams($this->getLogoutRequestParams($session_id)));
     }
 
     public function makeSearchItemsRequest(array $params, string $session_id): RequestInterface
     {
-        $uri = $this->uriFactory->createUri($this->baseUri);
-        $content = self::encodeParams($this->getSearchItemsRequestParams($params, $session_id));
-        $body = $this->streamFactory->createStream($content);
-        return $this->requestFactory->createRequest('POST', $uri)->withBody($body);
+        return $this->makeRequest(self::encodeParams($this->getSearchItemsRequestParams($params, $session_id)));
     }
 
     private static function encodeParams(array $params): string
@@ -74,6 +55,22 @@ class RequestFactory
                 array_values($params)
             )
         );
+    }
+
+    private function makeRequest(string $content): RequestInterface
+    {
+        $body = $this->streamFactory->createStream($content);
+        return $this->requestFactory
+            ->createRequest('POST', $this->baseUri)
+            ->withHeader('Accept', 'application/json')
+            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+            ->withBody($body);
+    }
+
+    private function initializeBaseUri(?string $baseUri): void
+    {
+        $uriFactory = Psr17FactoryDiscovery::findUriFactory();
+        $this->baseUri = $uriFactory->createUri($baseUri ?? self::DEFAULT_BASE_URI);
     }
 
     private function getLoginRequestParams(string $token): array
