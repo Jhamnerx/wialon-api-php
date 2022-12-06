@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\ClassDiscovery;
 use Http\Discovery\Strategy\MockClientStrategy;
+use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
 use PHPUnit\Framework\Assert;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Xint0\WialonPhp\Wialon;
 use Tests\TestCase;
 
@@ -37,7 +41,32 @@ class WialonTest extends TestCase
     public function test_uses_http_client_when_specified(): void
     {
         $httpClient = new Client();
-        $sut = new Wialon($httpClient);
+        $sut = new Wialon(null, $httpClient);
         $this->assertSame($httpClient, $sut->httpClient());
+    }
+
+    public function test_makes_expected_request_on_login(): void
+    {
+        $baseUri = 'https://track.agilogistics.net/';
+        $token = 'test_token';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher(null, 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($token) {
+            $expectedBody = 'svc=' . urlencode('token/login') .
+                '&params=' . urlencode(json_encode(compact('token')));
+            $this->assertSame($expectedBody, (string)$request->getBody());
+            $mockResponse = $this->createMock(ResponseInterface::class);
+            $mockResponse->expects($this->atLeastOnce())
+                ->method('getBody')
+                ->willReturn(Utils::streamFor($this->getFixtureContents('login_response.json')));
+            $mockResponse->expects($this->atLeastOnce())
+                ->method('getStatusCode')
+                ->willReturn(200);
+            return $mockResponse;
+        });
+        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login($token);
+        $this->assertCount(1, $mockClient->getRequests());
     }
 }
