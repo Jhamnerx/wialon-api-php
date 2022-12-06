@@ -37,7 +37,11 @@ class RequestFactory
         $uri = $this->uriFactory->createUri($this->baseUri);
         $content = self::encodeParams($this->getLoginRequestParams($token));
         $body = $this->streamFactory->createStream($content);
-        return $this->requestFactory->createRequest('POST', $uri)->withBody($body);
+        return $this->requestFactory
+            ->createRequest('POST', $uri)
+            ->withHeader('Accept', 'application/json')
+            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+            ->withBody($body);
     }
 
     public function makeLogoutRequest(string $session_id): RequestInterface
@@ -45,7 +49,11 @@ class RequestFactory
         $uri = $this->uriFactory->createUri($this->baseUri);
         $content = self::encodeParams($this->getLogoutRequestParams($session_id));
         $body = $this->streamFactory->createStream($content);
-        return $this->requestFactory->createRequest('POST', $uri)->withBody($body);
+        return $this->requestFactory
+            ->createRequest('POST', $uri)
+            ->withHeader('Accept', 'application/json')
+            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+            ->withBody($body);
     }
 
     public function makeSearchItemsRequest(array $params, string $session_id): RequestInterface
