@@ -12,7 +12,9 @@ use Psr\Http\Message\UriInterface;
 
 class RequestFactory
 {
-    private const DEFAULT_BASE_URI = 'https://hst-api.wialon.com/wialon/ajax.html';
+    private const DEFAULT_BASE_URI = 'https://hst-api.wialon.com';
+    private const PATH_AJAX = 'wialon/ajax.html';
+    private const PATH_GIS_GEOCODE = 'gis_geocode';
 
     protected UriInterface $baseUri;
     protected RequestFactoryInterface $requestFactory;
@@ -28,6 +30,11 @@ class RequestFactory
     public function baseUri(): UriInterface
     {
         return $this->baseUri;
+    }
+
+    public function makeGisGeocodeRequest(array $params): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($params), self::PATH_GIS_GEOCODE);
     }
 
     public function makeLoginRequest(string $token): RequestInterface
@@ -50,18 +57,18 @@ class RequestFactory
         return join(
             '&',
             array_map(
-                fn ($k, $v) => $k . '=' . urlencode(is_object($v) || is_array($v) ? json_encode($v) : $v),
+                fn ($k, $v) => $k . '=' . urlencode(is_object($v) || is_array($v) ? json_encode($v) : strval($v)),
                 array_keys($params),
                 array_values($params)
             )
         );
     }
 
-    private function makeRequest(string $content): RequestInterface
+    private function makeRequest(string $content, string $path = self::PATH_AJAX): RequestInterface
     {
         $body = $this->streamFactory->createStream($content);
         return $this->requestFactory
-            ->createRequest('POST', $this->baseUri)
+            ->createRequest('POST', $this->baseUri->withPath($path))
             ->withHeader('Accept', 'application/json')
             ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
             ->withBody($body);
