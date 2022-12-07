@@ -16,7 +16,7 @@ class RequestFactoryTest extends TestCase
 
     public function test_new_instance_has_expected_default_base_uri(): void
     {
-        $expected = 'https://hst-api.wialon.com/wialon/ajax.html';
+        $expected = 'https://hst-api.wialon.com';
         $sut = new RequestFactory();
         $this->assertSame($expected, (string)$sut->baseUri());
     }
@@ -34,6 +34,14 @@ class RequestFactoryTest extends TestCase
         $sut = new RequestFactory();
         $actual = $sut->makeLoginRequest($token);
         $this->assertSame('POST', $actual->getMethod());
+    }
+
+    public function test_make_login_request_returns_request_interface_with_expected_path_in_uri(): void
+    {
+        $token = 'test_token';
+        $sut = new RequestFactory();
+        $actual = $sut->makeLoginRequest($token);
+        $this->assertSame('wialon/ajax.html', $actual->getUri()->getPath());
     }
 
     public function test_make_login_request_returns_request_interface_with_expected_headers(): void
@@ -136,6 +144,44 @@ class RequestFactoryTest extends TestCase
         $sut = new RequestFactory();
 
         $actual = $sut->makeSearchItemsRequest($params, $session_id);
+        $this->assertSame($expected, (string)$actual->getBody());
+    }
+
+    public function test_make_gis_geocode_request_returns_request_interface_with_expected_uri_path(): void
+    {
+        $params = [
+            'coords' => [
+                [
+                    'lat' => 30.6141861,
+                    'lon' => -111.004287,
+                ],
+            ],
+            'flags' => 876609536,
+            'uid' => 1234,
+        ];
+        $expected = 'gis_geocode';
+        $sut = new RequestFactory();
+
+        $actual = $sut->makeGisGeocodeRequest($params);
+        $this->assertSame($expected, $actual->getUri()->getPath());
+    }
+
+    public function test_make_gis_geocode_request_returns_request_interface_with_expected_body(): void
+    {
+        $params = [
+            'coords' => [
+                [
+                    'lat' => 30.6141861,
+                    'lon' => -111.004287,
+                ],
+            ],
+            'flags' => 876609536,
+            'uid' => 1234,
+        ];
+        $expected = 'coords=' . urlencode('[{"lat":30.6141861,"lon":-111.004287}]') . '&flags=876609536&uid=1234';
+        $sut = new RequestFactory();
+
+        $actual = $sut->makeGisGeocodeRequest($params);
         $this->assertSame($expected, (string)$actual->getBody());
     }
 }
