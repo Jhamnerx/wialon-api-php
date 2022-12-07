@@ -57,6 +57,7 @@ class Wialon
 
     public function logout(): void
     {
+        $this->validateSession();
         $response = $this->httpClient->sendRequest($this->requestFactory->makeLogoutRequest($this->sessionId));
         $this->parseLogoutResponse($response);
     }
@@ -99,6 +100,13 @@ class Wialon
         $data = json_decode($body, true);
         $this->sessionId = $data['eid'];
         $this->user = $data['user'];
+    }
+
+    private function validateSession(): void
+    {
+        if ($this->sessionId === null) {
+            throw WialonException::noSessionException();
+        }
     }
 
     private function parseLogoutResponse(ResponseInterface $response): void
