@@ -45,49 +45,6 @@ class WialonTest extends TestCase
         $this->assertSame($httpClient, $sut->httpClient());
     }
 
-    public function test_makes_expected_request_on_logout(): void
-    {
-        $baseUri = 'https://track.agilogistics.net';
-        $mockClient = new Client();
-        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
-
-        $mockClient->on($requestMatcher, function (RequestInterface $request) {
-            $loginResponseBody = $this->getFixtureContents('login_response.json');
-            $session_id = json_decode($loginResponseBody, true)['eid'];
-            $requestBody = (string)$request->getBody();
-            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
-                $stubResponse = $this->createStub(ResponseInterface::class);
-                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
-                $stubResponse->method('getStatusCode')->willReturn(200);
-                return $stubResponse;
-            }
-
-            $expectedBody = 'svc=' . urlencode('core/logout') .
-                '&params=' . urlencode('{}') .
-                '&sid=' . urlencode($session_id);
-            $this->assertSame($expectedBody, $requestBody);
-            $stubResponse = $this->createStub(ResponseInterface::class);
-            $stubResponse->method('getBody')->willReturn(Utils::streamFor('{"error":0}'));
-            $stubResponse->method('getStatusCode')->willReturn(200);
-            return $stubResponse;
-        });
-        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
-
-        $sut = new Wialon($baseUri, $mockClient);
-        $sut->login('test_token');
-        $sut->logout();
-    }
-
-    public function test_logout_throws_exception_when_session_id_is_null(): void
-    {
-        $mockClient = new Client();
-        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
-        $sut = new Wialon('https://track.agilogistics.net', $mockClient);
-
-        $this->expectException('\\Xint0\\WialonPhp\\WialonException');
-        $this->expectExceptionMessage('Client does not have session ID.');
-        $sut->logout();
-    }
 
     public function test_makes_expected_requeset_on_get_locations(): void
     {
