@@ -22,6 +22,23 @@ class Wialon
         $this->initializeRequestFactory($baseUri);
     }
 
+    public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
+    {
+        $params = [
+            'coords' => [
+                ['lon' => $longitude, 'lat' => $latitude],
+            ],
+            'flags' => $this->getFlagsFromGetLocationsFormatString($format),
+            'uid' => $this->user['id'],
+        ];
+        $response = $this->httpClient->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
+        if ($response->getStatusCode() === 200) {
+            return json_decode((string)$response->getBody(), true);
+        }
+
+        throw new \RuntimeException('Request failed');
+    }
+
     public function httpClient(): ClientInterface
     {
         return $this->httpClient;
@@ -38,21 +55,15 @@ class Wialon
         return $this->sessionId !== null;
     }
 
-    public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
+    public function logout(): void
     {
-        $params = [
-            'coords' => [
-                ['lon' => $longitude, 'lat' => $latitude],
-            ],
-            'flags' => $this->getFlagsFromGetLocationsFormatString($format),
-            'uid' => $this->user['id'],
-        ];
-        $response = $this->httpClient->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
-        if ($response->getStatusCode() === 200) {
-            return json_decode((string)$response->getBody(), true);
-        }
+        $response = $this->httpClient->sendRequest($this->requestFactory->makeLogoutRequest($this->sessionId));
+        $this->parseLogoutResponse($response);
+    }
 
-        throw new \RuntimeException('Request failed');
+    public function sessionId(): ?string
+    {
+        return $this->sessionId;
     }
 
     private function getFlagsFromGetLocationsFormatString(string $format): int
@@ -88,5 +99,15 @@ class Wialon
         $data = json_decode($body, true);
         $this->sessionId = $data['eid'];
         $this->user = $data['user'];
+    }
+
+    private function parseLogoutResponse(ResponseInterface $response): void
+    {
+        $body = (string)$response->getBody();
+        $data = json_decode($body, true);
+        if (array_key_exists('error', $data) && $data['error'] === 0) {
+            $this->sessionId = null;
+            $this->user = null;
+        }
     }
 }
