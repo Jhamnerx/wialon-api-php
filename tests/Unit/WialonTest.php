@@ -69,4 +69,33 @@ class WialonTest extends TestCase
         $sut->login($token);
         $this->assertCount(1, $mockClient->getRequests());
     }
+
+    public function test_makes_expected_requeset_on_get_locations(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $token = 'test_token';
+        $mockClient = new Client();
+        $loginRequestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($loginRequestMatcher, function (RequestInterface $request) {
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')
+                ->willReturn(Utils::streamFor($this->getFixtureContents('login_response.json')));
+            $stubResponse->method('getStatusCode')->willReturn(200);
+            return $stubResponse;
+        });
+        $gisGeocodeRequestMatcher = new RequestMatcher('gis_geocode', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($gisGeocodeRequestMatcher, function (RequestInterface $request) {
+            $expectedBody = 'coords=' . urlencode('[{"lon":-111.004287,"lat":30.6141861}]') .
+                '&flags=876609536&uid=5794';
+            $this->assertSame($expectedBody, (string)$request->getBody());
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')->willReturn(Utils::streamFor('["Magdalena, Sonora, Mexico"]'));
+            $stubResponse->method('getStatusCode')->willReturn(200);
+            return $stubResponse;
+        });
+        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login($token);
+        $sut->getLocations(-111.004287, 30.6141861, '32100');
+    }
 }
