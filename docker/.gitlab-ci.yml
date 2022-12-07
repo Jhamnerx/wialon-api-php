@@ -19,21 +19,25 @@ variables:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
-.variables_7.4: &variables_7.4
-  variables:
-    PHP_VERSION: 7.4
+.image_variables:
+  variables: &image_variables
     CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$PHP_VERSION
     CONTAINER_TEST_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$CI_COMMIT_REF_SLUG-$PHP_VERSION
 
+.variables_7.4: &variables_7.4
+  variables:
+    PHP_VERSION: '7.4'
+    <<: *image_variables
+
 .variables_8.0: &variables_8.0
   variables:
-    PHP_VERSION: 8.0
+    PHP_VERSION: '8.0'
     CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$PHP_VERSION
     CONTAINER_TEST_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$CI_COMMIT_REF_SLUG-$PHP_VERSION
 
 .variables_8.1: &variables_8.1
   variables:
-    PHP_VERSION: 8.1
+    PHP_VERSION: '8.1'
     CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$PHP_VERSION
     CONTAINER_TEST_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$CI_COMMIT_REF_SLUG-$PHP_VERSION
 
