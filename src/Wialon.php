@@ -70,7 +70,7 @@ class Wialon
     public function logout(): void
     {
         $this->validateSession();
-        $response = $this->httpClient->sendRequest($this->requestFactory->makeLogoutRequest($this->sessionId));
+        $response = $this->sendRequest($this->requestFactory->makeLogoutRequest($this->sessionId));
         $this->parseLogoutResponse($response);
     }
 
@@ -115,6 +115,11 @@ class Wialon
         $this->requestFactory = new RequestFactory($baseUri);
     }
 
+    /**
+     * @param ResponseInterface $response
+     * @return void
+     * @throws WialonException When response has error code.
+     */
     private function parseLoginResponse(ResponseInterface $response): void
     {
         $body = (string)$response->getBody();
@@ -124,6 +129,12 @@ class Wialon
         $this->user = $data['user'];
     }
 
+    /**
+     * Verifies session ID is valid.
+     *
+     * @return void
+     * @throws WialonException When session ID is `null`.
+     */
     private function validateSession(): void
     {
         if ($this->sessionId === null) {
@@ -131,7 +142,15 @@ class Wialon
         }
     }
 
-    private function validateResponseError($data): void
+    /**
+     * Validates if response data contains error code.
+     *
+     * @param array $data
+     * @return void
+     *
+     * @throws WialonException When response data contains error code.
+     */
+    private function validateResponseError(array $data): void
     {
         $error_code = array_key_exists('error', $data) ? intval($data['error']) : 0;
         if ($error_code !== 0) {
@@ -139,10 +158,16 @@ class Wialon
         }
     }
 
+    /**
+     * @param ResponseInterface $response
+     * @return void
+     * @throws WialonException When response contains error code.
+     */
     private function parseLogoutResponse(ResponseInterface $response): void
     {
         $body = (string)$response->getBody();
         $data = json_decode($body, true);
+        $this->validateResponseError($data);
         if (array_key_exists('error', $data) && $data['error'] === 0) {
             $this->sessionId = null;
             $this->user = null;
