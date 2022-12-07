@@ -14,6 +14,7 @@ class Wialon
     private RequestFactory $requestFactory;
 
     private ?string $sessionId = null;
+    private ?array $user = null;
 
     public function __construct(?string $baseUri = null, ?ClientInterface $client = null)
     {
@@ -37,6 +38,34 @@ class Wialon
         return $this->sessionId !== null;
     }
 
+    public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
+    {
+        $params = [
+            'coords' => [
+                ['lon' => $longitude, 'lat' => $latitude],
+            ],
+            'flags' => $this->getFlagsFromGetLocationsFormatString($format),
+            'uid' => $this->user['id'],
+        ];
+        $response = $this->httpClient->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
+        if ($response->getStatusCode() === 200) {
+            return json_decode((string)$response->getBody(), true);
+        }
+
+        throw new \RuntimeException('Request failed');
+    }
+
+    private function getFlagsFromGetLocationsFormatString(string $format): int
+    {
+        $normalizedFormat = substr($format . '00000', 0, 5);
+        $f = 0;
+        for ($i = 0; $i < 5; $i++) {
+            $f <<= 3;
+            $f += intval(substr($normalizedFormat, $i, 1));
+        }
+        return $f << 16;
+    }
+
     private function initializeHttpClient(?ClientInterface $client = null): void
     {
         if ($client instanceof ClientInterface) {
@@ -58,5 +87,6 @@ class Wialon
         $body = (string)$response->getBody();
         $data = json_decode($body, true);
         $this->sessionId = $data['eid'];
+        $this->user = $data['user'];
     }
 }
