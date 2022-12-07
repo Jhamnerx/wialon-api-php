@@ -50,7 +50,7 @@ class WialonException extends \RuntimeException
      */
     public static function noSessionException(): self
     {
-        return new self('Client does not have session ID.');
+        return new self('Client does not have session ID.', 9001);
     }
 
     public static function serviceError(int $error_code): self
