@@ -50,7 +50,7 @@ class WialonTest extends TestCase
         $baseUri = 'https://track.agilogistics.net/';
         $token = 'test_token';
         $mockClient = new Client();
-        $requestMatcher = new RequestMatcher(null, 'track.agilogistics.net', 'POST', 'https');
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
         $mockClient->on($requestMatcher, function (RequestInterface $request) use ($token) {
             $expectedBody = 'svc=' . urlencode('token/login') .
                 '&params=' . urlencode(json_encode(compact('token')));
@@ -68,6 +68,61 @@ class WialonTest extends TestCase
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
         $this->assertCount(1, $mockClient->getRequests());
+    }
+
+    public function test_has_session_id_after_successful_login(): void
+    {
+        $baseUri = 'https://track.agilogistics.net/';
+        $token = 'test_token';
+        $responseContents = $this->getFixtureContents('login_response.json');
+        $expectedSessionId = json_decode($responseContents, true)['eid'];
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function () {
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')
+                ->willReturn(Utils::streamFor($this->getFixtureContents('login_response.json')));
+            $stubResponse->method('getStatusCode')
+                ->willReturn(200);
+            return $stubResponse;
+        });
+        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login($token);
+        $this->assertSame($expectedSessionId, $sut->sessionId());
+    }
+
+    public function test_makes_expected_request_on_logout(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+
+        $mockClient->on($requestMatcher, function (RequestInterface $request) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $session_id = json_decode($loginResponseBody, true)['eid'];
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            $expectedBody = 'svc=' . urlencode('core/logout') .
+                '&params=' . urlencode('{}') .
+                '&sid=' . urlencode($session_id);
+            $this->assertSame($expectedBody, $requestBody);
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')->willReturn(Utils::streamFor('{"error":0}'));
+            $stubResponse->method('getStatusCode')->willReturn(200);
+            return $stubResponse;
+        });
+        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+        $sut->logout();
     }
 
     public function test_makes_expected_requeset_on_get_locations(): void
