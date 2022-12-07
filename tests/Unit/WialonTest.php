@@ -125,6 +125,17 @@ class WialonTest extends TestCase
         $sut->logout();
     }
 
+    public function test_logout_throws_exception_when_session_id_is_null(): void
+    {
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new \Exception('Unexpected request!'));
+        $sut = new Wialon('https://track.agilogistics.net', $mockClient);
+
+        $this->expectException('\\Xint0\\WialonPhp\\WialonException');
+        $this->expectExceptionMessage('Client does not have session ID.');
+        $sut->logout();
+    }
+
     public function test_makes_expected_requeset_on_get_locations(): void
     {
         $baseUri = 'https://track.agilogistics.net';
