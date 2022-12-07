@@ -4,11 +4,45 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp;
 
+use Http\Client\Exception\TransferException;
+
 /**
  * Exception thrown if a Wialon client error occurs.
  */
 class WialonException extends \RuntimeException
 {
+    private const SERVICE_ERROR_MESSAGES = [
+        0 => 'Success.',
+        1 => 'Invalid session.',
+        2 => 'Invalid service name.',
+        3 => 'Invalid result.',
+        4 => 'Invalid input.',
+        5 => 'Error performing request.',
+        6 => 'Unknown error.',
+        7 => 'Access denied.',
+        8 => 'Invalid user name or password.',
+        9 => 'Authorization server is unavailable.',
+        10 => 'Reached limit of concurrent requests.',
+        11 => 'Password reset error.',
+        14 => 'Billing error.',
+        1001 => 'No messages for selected interval.',
+        1002 => 'Item with same properties already exists or cannot be created according to billing restrictions.',
+        1003 => 'Only one request is allowed at the moment.',
+        1004 => 'Limit of messages has been exceeded.',
+        1005 => 'Execution time has exceeded the limit.',
+        1006 => 'Exceeding the limit of attempts to enter a two-factor authorization code.',
+        1011 => 'Your IP has changed or session has expired.',
+        2006 => 'Not possible to transfer unit to this account.',
+        2008 => 'User does not have access to unit (due to transferring to new account).',
+        2014 => 'Selected user is a creator for some system objects, thus cannot be bound to new account.',
+        2015 => 'Cannot delete sensor because it is used in another sensor or advanced properties of unit.',
+    ];
+
+    public static function fromTransferException(TransferException $exception): self
+    {
+        return new self('Service request failed.', 9000, $exception);
+    }
+
     /**
      * Create exception to be thrown when client does not have a session ID.
      *
@@ -17,5 +51,12 @@ class WialonException extends \RuntimeException
     public static function noSessionException(): self
     {
         return new self('Client does not have session ID.');
+    }
+
+    public static function serviceError(int $error_code): self
+    {
+        $error_message = array_key_exists($error_code, self::SERVICE_ERROR_MESSAGES) ?
+            self::SERVICE_ERROR_MESSAGES[$error_code] : "Unknown service error code $error_code.";
+        return new self("Service error: $error_message", $error_code);
     }
 }

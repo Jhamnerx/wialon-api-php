@@ -2,7 +2,9 @@
 
 namespace Xint0\WialonPhp;
 
+use Http\Client\Exception\TransferException;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Xint0\WialonPhp\Factories\HttpClientFactory;
 use Xint0\WialonPhp\Factories\RequestFactory;
@@ -44,9 +46,19 @@ class Wialon
         return $this->httpClient;
     }
 
+    /**
+     * Login to Wialon service.
+     *
+     * Returns `true` on success; `false` when service request fails.
+     *
+     * @param string $token
+     * @return bool
+     *
+     * @throws WialonException When service returns error, or cannot connect to service.
+     */
     public function login(string $token): bool
     {
-        $response = $this->httpClient->sendRequest($this->requestFactory->makeLoginRequest($token));
+        $response = $this->sendRequest($this->requestFactory->makeLoginRequest($token));
         if ($response->getStatusCode() !== 200) {
             return false;
         }
@@ -65,6 +77,15 @@ class Wialon
     public function sessionId(): ?string
     {
         return $this->sessionId;
+    }
+
+    private function sendRequest(RequestInterface $request): ResponseInterface
+    {
+        try {
+            return $this->httpClient->sendRequest($request);
+        } catch (TransferException $exception) {
+            throw WialonException::fromTransferException($exception);
+        }
     }
 
     private function getFlagsFromGetLocationsFormatString(string $format): int
@@ -98,6 +119,7 @@ class Wialon
     {
         $body = (string)$response->getBody();
         $data = json_decode($body, true);
+        $this->validateResponseError($data);
         $this->sessionId = $data['eid'];
         $this->user = $data['user'];
     }
@@ -106,6 +128,14 @@ class Wialon
     {
         if ($this->sessionId === null) {
             throw WialonException::noSessionException();
+        }
+    }
+
+    private function validateResponseError($data): void
+    {
+        $error_code = array_key_exists('error', $data) ? intval($data['error']) : 0;
+        if ($error_code !== 0) {
+            throw WialonException::serviceError($error_code);
         }
     }
 
