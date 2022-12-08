@@ -68,4 +68,18 @@ class UnitByNameTest extends TestCase
         $sut->unitByName('F022');
         $this->assertCount(2, $mockClient->getRequests());
     }
+
+    public function test_throws_wialon_exception_when_session_id_is_null(): void
+    {
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request!'));
+
+        $sut = new Wialon('https://track.agilogistics.net', $mockClient);
+
+        $this->expectException('\Xint0\WialonPhp\WialonException');
+        $this->expectExceptionMessage('Client does not have session ID.');
+        $this->expectExceptionCode(9001);
+
+        $sut->unitByName('F022');
+    }
 }
