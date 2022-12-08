@@ -25,7 +25,6 @@ include:
   variables:
     PHP_VERSION: '7.4'
     VERSION_SUFFIX: '74'
-    NEEDS_JOB: 'release-image-${PHP_VERSION}'
     IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
 
 test:7.4:
@@ -35,7 +34,7 @@ test:7.4:
     - *changes_in_source_paths
   <<: *test74-variables
   needs:
-    - job: 'release-image-${PHP_VERSION}'
+    - job: 'release-image-7.4'
       optional: true
   image: $IMAGE
   cache:
