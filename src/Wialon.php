@@ -26,6 +26,7 @@ class Wialon
 
     public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
     {
+        $this->validateSession();
         $params = [
             'coords' => [
                 ['lon' => $longitude, 'lat' => $latitude],
