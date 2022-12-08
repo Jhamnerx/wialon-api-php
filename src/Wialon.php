@@ -81,6 +81,7 @@ class Wialon
 
     public function unitByName(string $name): array
     {
+        $this->validateSession();
         $params = [
             'spec' => [
                 'itemsType' => 'avl_unit',
