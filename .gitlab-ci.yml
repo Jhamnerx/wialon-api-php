@@ -15,8 +15,8 @@ include:
   rules: &changes_in_source_paths
     changes:
       paths:
-        - src
-        - tests
+        - src/**/*
+        - tests/**/*
 
 .run_composer: &run_composer
   composer install
