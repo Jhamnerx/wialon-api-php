@@ -6,17 +6,21 @@ namespace Tests\Unit\Wialon;
 
 use Exception;
 use GuzzleHttp\Psr7\Utils;
+use Http\Client\Exception\NetworkException;
+use Http\Client\Exception\RequestException;
+use Http\Client\Exception\TransferException;
 use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
+use Throwable;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 
 /**
- * @covers \Xint0\WialonPhp\Wialon::unitByName
+ * @covers \Xint0\WialonPhp\Wialon
  */
 class UnitByNameTest extends TestCase
 {
@@ -24,7 +28,6 @@ class UnitByNameTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
      */
     public function test_makes_expected_request(): void
     {
@@ -75,7 +78,6 @@ class UnitByNameTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
      * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_wialon_exception_when_session_id_is_null(): void
@@ -130,7 +132,6 @@ class UnitByNameTest extends TestCase
     /**
      * @dataProvider serviceErrorProvider
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
      * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
@@ -161,5 +162,117 @@ class UnitByNameTest extends TestCase
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login('test_token');
         $sut->unitByName('F022');
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_expected_wialon_exception_when_transfer_exception_is_thrown(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $previousException = new TransferException('Could not send request.');
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($previousException) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            throw $previousException;
+        });
+        $mockClient->setDefaultException(new Exception('Unexpected request!'));
+
+        $sut = new Wialon($baseUri, $mockClient);
+        try {
+            $sut->login('test_token');
+            $sut->unitByName('F022');
+        } catch (WialonException $exception) {
+            $this->assertSame('Service request failed.', $exception->getMessage());
+            $this->assertSame(9000, $exception->getCode());
+            $this->assertSame($previousException, $exception->getPrevious());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_expected_wialon_exception_when_request_exception_is_thrown(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher(null, 'track.agilogistics.net');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            throw new RequestException('Invalid request', $request);
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        try {
+            $sut->login('test_token');
+            $sut->unitByName('F022');
+        } catch (WialonException $exception) {
+            $this->assertSame('Service request failed.', $exception->getMessage());
+            $this->assertSame(9000, $exception->getCode());
+            $this->assertInstanceOf(RequestException::class, $exception->getPrevious());
+            $this->assertSame('Invalid request', $exception->getPrevious()->getMessage());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_expected_wialon_exception_when_network_exception_is_thrown(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher(null, 'track.agilogistics.net');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            throw new NetworkException('Network failure', $request);
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        try {
+            $sut->login('test_token');
+            $sut->unitByName('F022');
+        } catch (WialonException $exception) {
+            $this->assertSame('Service request failed.', $exception->getMessage());
+            $this->assertSame(9000, $exception->getCode());
+            $this->assertInstanceOf(NetworkException::class, $exception->getPrevious());
+            $this->assertSame('Network failure', $exception->getPrevious()->getMessage());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
     }
 }
