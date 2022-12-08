@@ -25,12 +25,20 @@ class WialonTest extends TestCase
         ClassDiscovery::prependStrategy(MockClientStrategy::class);
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
     public function test_create_instance(): void
     {
         $sut = new Wialon();
         Assert::assertNotNull($sut);
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
     public function test_creates_default_http_client_when_not_specified(): void
     {
         $sut = new Wialon();
@@ -45,7 +53,9 @@ class WialonTest extends TestCase
         $this->assertSame($httpClient, $sut->httpClient());
     }
 
-
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
     public function test_makes_expected_requeset_on_get_locations(): void
     {
         $baseUri = 'https://track.agilogistics.net';
