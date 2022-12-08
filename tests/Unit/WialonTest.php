@@ -46,6 +46,9 @@ class WialonTest extends TestCase
         Assert::assertInstanceOf(ClientInterface::class, $actual);
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
     public function test_uses_http_client_when_specified(): void
     {
         $httpClient = new Client();
