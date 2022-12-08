@@ -10,14 +10,18 @@ use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
 use Xint0\WialonPhp\Wialon;
+use Xint0\WialonPhp\WialonException;
 
 /**
  * @covers \Xint0\WialonPhp\Wialon::unitByName
  */
 class UnitByNameTest extends TestCase
 {
+    use ProvidesServiceErrors;
+
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
      * @uses \Xint0\WialonPhp\Wialon
@@ -112,5 +116,41 @@ class UnitByNameTest extends TestCase
         $actual = $sut->unitByName('F022');
 
         $this->assertSame($expected, $actual);
+    }
+
+    /**
+     * @dataProvider serviceErrorProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($responseContents) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')->willReturn(Utils::streamFor($responseContents));
+            $stubResponse->method('getStatusCode')->willReturn(200);
+            return $stubResponse;
+        });
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode($expectedCode);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+        $sut->unitByName('F022');
     }
 }
