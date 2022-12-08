@@ -102,12 +102,12 @@ class RequestFactoryTest extends TestCase
                 'propValueMask' => 'test',
                 'sortType' => '',
                 'propType' => '',
+                'or_logic' => false,
             ],
             'force' => 1,
             'flags' => 0x411,
             'from' => 0,
             'to' => 0,
-            'or_logic' => false,
         ];
 
         $expected = [
@@ -131,12 +131,12 @@ class RequestFactoryTest extends TestCase
                 'propValueMask' => 'test',
                 'sortType' => '',
                 'propType' => '',
+                'or_logic' => false,
             ],
             'force' => 1,
             'flags' => 0x411,
             'from' => 0,
             'to' => 0,
-            'or_logic' => false,
         ];
         $expected = 'svc=' . urlencode('core/search_items') .
             '&params=' . urlencode(json_encode($params)) .
