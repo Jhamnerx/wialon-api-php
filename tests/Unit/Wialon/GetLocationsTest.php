@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Wialon;
 
+use Exception;
 use GuzzleHttp\Psr7\Utils;
 use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
@@ -46,6 +47,22 @@ class GetLocationsTest extends TestCase
         $mockClient->setDefaultException(new \Exception('Unexpected request!'));
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
+        $sut->getLocations(-111.004287, 30.6141861, '32100');
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_when_session_id_is_null(): void
+    {
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request!'));
+        $sut = new Wialon('https://track.agilogistics.net', $mockClient);
+
+        $this->expectException('\\Xint0\\WialonPhp\\WialonException');
+        $this->expectExceptionMessage('Client does not have session ID.');
+        $this->expectExceptionCode(9001);
         $sut->getLocations(-111.004287, 30.6141861, '32100');
     }
 }
