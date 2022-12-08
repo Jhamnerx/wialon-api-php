@@ -10,14 +10,18 @@ use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
 use Xint0\WialonPhp\Wialon;
+use Xint0\WialonPhp\WialonException;
 
 /**
  * @covers \Xint0\WialonPhp\Wialon
  */
 class GetLocationsTest extends TestCase
 {
+    use ProvidesServiceErrors;
+
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
      */
@@ -98,6 +102,45 @@ class GetLocationsTest extends TestCase
         $actual = $sut->getLocations(-111.004287, 30.6141861, '32100');
 
         $this->assertSame($expected, $actual);
+    }
 
+    /**
+     * @dataProvider serviceErrorProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
+    {
+        $baseUri = 'https://track.agilogistics.net/';
+        $token = 'test_token';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($responseContents) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            throw new Exception('Unexpected request!');
+        });
+        $gisGeocodeRequestMatcher = new RequestMatcher('gis_geocode', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($gisGeocodeRequestMatcher, function () use ($responseContents) {
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')->willReturn(Utils::streamFor($responseContents));
+            $stubResponse->method('getStatusCode')->willReturn(200);
+            return $stubResponse;
+        });
+        $mockClient->setDefaultException(new Exception('Unexpected request!'));
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode($expectedCode);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login($token);
+        $sut->getLocations(-111.004287, 30.6141861, '32100');
     }
 }
