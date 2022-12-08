@@ -13,7 +13,7 @@ variables:
   rules:
     - changes:
         paths:
-          - docker
+          - docker/**/*
 
 .login_to_registry: &login_to_registry
   before_script:
