@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Http\Client\Exception\TransferException;
+use Tests\Concerns\ProvidesServiceErrors;
+use Xint0\WialonPhp\WialonException;
+use Tests\TestCase;
+
+/**
+ * @covers \Xint0\WialonPhp\WialonException
+ */
+class WialonExceptionTest extends TestCase
+{
+    use ProvidesServiceErrors;
+
+    public function test_no_session_exception_returns_wialon_exception_instance_with_expected_message(): void
+    {
+        $actual = WialonException::noSessionException();
+        $this->assertSame('Client does not have session ID.', $actual->getMessage());
+    }
+
+    public function test_no_session_exception_returns_wialon_exception_instance_with_expected_code(): void
+    {
+        $actual = WialonException::noSessionException();
+        $this->assertSame(9001, $actual->getCode());
+    }
+
+    public function test_no_session_exception_returns_wialon_exception_instance_with_null_previous_exception(): void
+    {
+        $actual = WialonException::noSessionException();
+        $this->assertNull($actual->getPrevious());
+    }
+
+    /**
+     * @dataProvider serviceErrorProvider
+     */
+    public function test_service_error_returns_wialon_exception_instance_with_expected_message(string $responseContents, int $expectedCode, string $expectedMessage): void
+    {
+        $actual = WialonException::serviceError($expectedCode);
+        $this->assertSame($expectedMessage, $actual->getMessage());
+    }
+
+    /**
+     * @dataProvider serviceErrorProvider
+     */
+    public function test_service_error_returns_wialon_exception_instance_with_expected_code(string $responseContents, int $expectedCode, string $expectedMessage): void
+    {
+        $actual = WialonException::serviceError($expectedCode);
+        $this->assertSame($expectedCode, $actual->getCode());
+    }
+
+    /**
+     * @dataProvider serviceErrorProvider
+     */
+    public function test_service_error_returns_wialon_exception_instance_with_null_previous_exception(string $responseContents, int $expectedCode, string $expectedMessage): void
+    {
+        $actual = WialonException::serviceError($expectedCode);
+        $this->assertNull($actual->getPrevious());
+    }
+
+    public function test_from_transfer_exception_returns_wialon_exception_instance_with_expected_code(): void
+    {
+        $previousException = new TransferException('Request failed.');
+        $actual = WialonException::fromTransferException($previousException);
+        $this->assertSame(9000, $actual->getCode());
+    }
+
+    public function test_from_transfer_exception_returns_wialon_exception_instance_with_expected_message(): void
+    {
+        $previousException = new TransferException('Request failed.');
+        $actual = WialonException::fromTransferException($previousException);
+        $this->assertSame('Service request failed.', $actual->getMessage());
+    }
+
+    public function test_from_transfer_exception_returns_wialon_exception_instance_with_expected_previous_exception(): void
+    {
+        $previousException = new TransferException('Request failed.');
+        $actual = WialonException::fromTransferException($previousException);
+        $this->assertSame($previousException, $actual->getPrevious());
+    }
+}
