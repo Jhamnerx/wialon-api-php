@@ -79,6 +79,26 @@ class Wialon
         return $this->sessionId;
     }
 
+    public function unitByName(string $name): array
+    {
+        $params = [
+            'spec' => [
+                'itemsType' => 'avl_unit',
+                'propName' => 'sys_name',
+                'propValueMask' => $name,
+                'sortType' => '',
+                'propType' => '',
+                'or_logic' => false,
+            ],
+            'force' => 1,
+            'flags' => 0x411,
+            'from' => 0,
+            'to' => 0,
+        ];
+        $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
+        return [];
+    }
+
     private function sendRequest(RequestInterface $request): ResponseInterface
     {
         try {
