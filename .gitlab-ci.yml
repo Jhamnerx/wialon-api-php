@@ -6,11 +6,6 @@ include:
   paths:
     - vendor/
 
-.default_rules: &default_rules
-  rules:
-    - if: $CI_PIPELINE_SOURCE = 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH = $CI_DEFAULT_BRANCH
-
 .do_not_run_for_tags:
   rules: &do_not_run_for_tags
     if: $CI_COMMIT_TAG
@@ -24,7 +19,7 @@ include:
         - tests
 
 .run_composer: &run_composer
-  - composer install
+  composer install
 
 .test:7.4-variables: &test74-variables
   variables:
@@ -34,8 +29,9 @@ include:
 
 test:7.4:
   stage: test
-  <<: *default_rules
   rules:
+    - if: $CI_PIPELINE_SOURCE = 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH = $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
   <<: *test74-variables
@@ -63,8 +59,9 @@ test:7.4:
 
 test:8.0:
   stage: test
-  <<: *default_rules
   rules:
+    - if: $CI_PIPELINE_SOURCE = 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH = $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
   needs:
@@ -90,8 +87,9 @@ test:8.0:
         path: coverage80.xml
 test:8.1:
   stage: test
-  <<: *default_rules
   rules:
+    - if: $CI_PIPELINE_SOURCE = 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH = $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
   needs:
