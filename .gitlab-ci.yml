@@ -35,7 +35,7 @@ test:7.4:
     - *changes_in_source_paths
   <<: *test74-variables
   needs:
-    - job: $NEEDS_JOB
+    - job: 'release-image-${PHP_VERSION}'
       optional: true
   image: $IMAGE
   cache:
