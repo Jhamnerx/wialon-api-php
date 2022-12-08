@@ -82,4 +82,35 @@ class UnitByNameTest extends TestCase
 
         $sut->unitByName('F022');
     }
+
+    public function test_returns_expected_value_on_success(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $unitByNameResponseBody = $this->getFixtureContents('unit_by_name_response.json');
+        $expected = json_decode($unitByNameResponseBody, true);
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($unitByNameResponseBody) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getBody')->willReturn(Utils::streamFor($unitByNameResponseBody));
+            $stubResponse->method('getStatusCode')->willReturn(200);
+            return $stubResponse;
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+
+        $actual = $sut->unitByName('F022');
+
+        $this->assertSame($expected, $actual);
+    }
 }
