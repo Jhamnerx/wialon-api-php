@@ -76,10 +76,7 @@
           <dockerComposeConfigurationPaths>
             <item value="$PROJECT_DIR$/docker-compose.yaml" />
           </dockerComposeConfigurationPaths>
-          <envs>
-            <env name="USER_ID" value="1000" />
-            <env name="GROUP_ID" value="1000" />
-          </envs>
+          <envs />
         </remote_data>
       </interpreter>
     </interpreters>
