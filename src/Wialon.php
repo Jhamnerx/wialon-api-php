@@ -96,8 +96,8 @@ class Wialon
             'from' => 0,
             'to' => 0,
         ];
-        $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
-        return [];
+        $response = $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
+        return json_decode((string)$response->getBody(), true);
     }
 
     private function sendRequest(RequestInterface $request): ResponseInterface
