@@ -21,7 +21,7 @@ include:
 .run_composer: &run_composer
   - composer install
 
-.test:7.4-variables: &test7.4-variables
+.test:7.4-variables: &test74-variables
   variables:
     PHP_VERSION: '7.4'
     VERSION_SUFFIX: '74'
@@ -33,7 +33,7 @@ test:7.4:
   rules:
     - *do_not_run_for_tags
     - *changes_in_source_paths
-  <<: *test7.4-variables
+  <<: *test74-variables
   needs:
     - job: $NEEDS_JOB
       optional: true
