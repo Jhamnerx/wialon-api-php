@@ -127,7 +127,7 @@ trait ProvidesServiceErrors
             'Unknown error code' => [
                 'responseContents' => '{"error":9999}',
                 'expectedCode' => 9999,
-                'expectedMessage' => 'Service error: Unknown service error code 9999',
+                'expectedMessage' => 'Service error: Unknown service error code 9999.',
             ],
         ];
     }

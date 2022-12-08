@@ -26,6 +26,7 @@ class Wialon
 
     public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
     {
+        $this->validateSession();
         $params = [
             'coords' => [
                 ['lon' => $longitude, 'lat' => $latitude],
@@ -33,9 +34,11 @@ class Wialon
             'flags' => $this->getFlagsFromGetLocationsFormatString($format),
             'uid' => $this->user['id'],
         ];
-        $response = $this->httpClient->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
+        $response = $this->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
         if ($response->getStatusCode() === 200) {
-            return json_decode((string)$response->getBody(), true);
+            $data = json_decode((string)$response->getBody(), true);
+            $this->validateResponseError($data);
+            return $data;
         }
 
         throw new \RuntimeException('Request failed');
