@@ -20,7 +20,7 @@ use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 
 /**
- * @covers \Xint0\WialonPhp\Wialon::logout
+ * @covers \Xint0\WialonPhp\Wialon
  */
 class LogoutTest extends TestCase
 {
@@ -28,7 +28,6 @@ class LogoutTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
      */
     public function test_makes_expected_request(): void
     {
@@ -65,8 +64,7 @@ class LogoutTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
-     * @covers \Xint0\WialonPhp\WialonException::noSessionException
+     * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_wialon_exception_when_session_id_is_null(): void
     {
@@ -82,7 +80,6 @@ class LogoutTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
      */
     public function test_clears_session_id_on_success(): void
     {
@@ -116,8 +113,7 @@ class LogoutTest extends TestCase
     /**
      * @dataProvider serviceErrorProvider
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
-     * @covers \Xint0\WialonPhp\WialonException::serviceError
+     * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
@@ -155,8 +151,7 @@ class LogoutTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
-     * @covers \Xint0\WialonPhp\WialonException::fromTransferException
+     * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_expected_wialon_exception_when_transfer_exception_is_thrown(): void
     {
@@ -194,8 +189,7 @@ class LogoutTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
-     * @covers \Xint0\WialonPhp\WialonException::fromTransferException
+     * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_expected_wialon_exception_when_request_exception_is_thrown(): void
     {
@@ -232,8 +226,7 @@ class LogoutTest extends TestCase
 
     /**
      * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\Wialon
-     * @covers \Xint0\WialonPhp\WialonException::fromTransferException
+     * @uses \Xint0\WialonPhp\WialonException
      */
     public function test_throws_expected_wialon_exception_when_network_exception_is_thrown(): void
     {
