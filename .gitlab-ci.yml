@@ -113,3 +113,31 @@ test:8.1:
       coverage_report:
         coverage_format: cobertura
         path: coverage81.xml
+test:8.2:
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - *do_not_run_for_tags
+    - *changes_in_source_paths
+  needs:
+    - job: release-image-8.2
+      optional: true
+  image: $CI_REGISTRY_IMAGE/wialon-php-test-php:8.2
+  cache:
+    <<: *vendor_cache
+    key: "PHP82-${CI_COMMIT_REF_SLUG}"
+  before_script:
+    - *run_composer
+  script:
+    - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php82.xml --coverage-cobertura=coverage82.xml
+  artifacts:
+    when: always
+    paths:
+      - php82.xml
+      - coverage82.xml
+    reports:
+      junit: php82.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage82.xml

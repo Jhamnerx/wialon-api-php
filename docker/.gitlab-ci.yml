@@ -39,6 +39,11 @@ variables:
     PHP_VERSION: '8.1'
     <<: *image_variables
 
+.variables_82: &variables_82
+  variables:
+    PHP_VERSION: '8.2'
+    <<: *image_variables
+
 .cache_for_version: &cache_for_version
   cache:
     key: "$COMMIT_REF_SLUG-$PHP_VERSION"
@@ -107,6 +112,25 @@ release-image-8.1:
   stage: .pre
   <<: *cache_for_version
   needs: ["build-8.1"]
+  <<: *docker_changes
+  <<: *use_docker_in_docker
+  <<: *login_to_registry
+  <<: *release_image_script
+
+build-8.2:
+  <<: *variables_82
+  stage: .pre
+  <<: *cache_for_version
+  <<: *docker_changes
+  <<: *use_docker_in_docker
+  <<: *login_to_registry
+  <<: *build_script
+
+release-image-8.2:
+  <<: *variables_82
+  stage: .pre
+  <<: *cache_for_version
+  needs: ["build-8.2"]
   <<: *docker_changes
   <<: *use_docker_in_docker
   <<: *login_to_registry
