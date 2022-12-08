@@ -34,7 +34,7 @@ class Wialon
             'flags' => $this->getFlagsFromGetLocationsFormatString($format),
             'uid' => $this->user['id'],
         ];
-        $response = $this->httpClient->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
+        $response = $this->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
         if ($response->getStatusCode() === 200) {
             $data = json_decode((string)$response->getBody(), true);
             $this->validateResponseError($data);
