@@ -47,24 +47,22 @@ variables:
     CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$PHP_VERSION
     CONTAINER_TEST_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$CI_COMMIT_REF_SLUG-$PHP_VERSION
 
-.variables_7.4: &variables_7.4
+.variables_74: &variables_74
   variables:
     PHP_VERSION: '7.4'
     <<: *image_variables
 
-.variables_8.0: &variables_8.0
+.variables_80: &variables_80
   variables:
     PHP_VERSION: '8.0'
-    CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$PHP_VERSION
-    CONTAINER_TEST_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$CI_COMMIT_REF_SLUG-$PHP_VERSION
+    <<: *image_variables
 
-.variables_8.1: &variables_8.1
+.variables_81: &variables_81
   variables:
     PHP_VERSION: '8.1'
-    CONTAINER_RELEASE_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$PHP_VERSION
-    CONTAINER_TEST_IMAGE: $CI_REGISTRY_IMAGE/wialon-php-test-php:$CI_COMMIT_REF_SLUG-$PHP_VERSION
+    <<: *image_variables
 
-.cache: &cache_for_version
+.cache_for_version: &cache_for_version
   cache:
     key: "$COMMIT_REF_SLUG-$PHP_VERSION"
 
@@ -81,7 +79,7 @@ variables:
     - docker push $CONTAINER_RELEASE_IMAGE
 
 build-7.4:
-  <<: *variables_7.4
+  <<: *variables_74
   stage: .pre
   <<: *cache_for_version
   <<: *docker_changes
@@ -90,7 +88,7 @@ build-7.4:
   <<: *build_script
 
 release-image-7.4:
-  <<: *variables_7.4
+  <<: *variables_74
   stage: .pre
   <<: *cache_for_version
   needs: ["build-7.4"]
@@ -100,7 +98,7 @@ release-image-7.4:
   <<: *release_image_script
 
 build-8.0:
-  <<: *variables_8.0
+  <<: *variables_80
   stage: .pre
   <<: *cache_for_version
   <<: *docker_changes
@@ -109,7 +107,7 @@ build-8.0:
   <<: *build_script
 
 release-image-8.0:
-  <<: *variables_8.0
+  <<: *variables_80
   stage: .pre
   <<: *cache_for_version
   needs: ["build-8.0"]
@@ -119,7 +117,7 @@ release-image-8.0:
   <<: *release_image_script
 
 build-8.1:
-  <<: *variables_8.1
+  <<: *variables_81
   stage: .pre
   <<: *cache_for_version
   <<: *docker_changes
@@ -128,7 +126,7 @@ build-8.1:
   <<: *build_script
 
 release-image-8.1:
-  <<: *variables_8.1
+  <<: *variables_81
   stage: .pre
   <<: *cache_for_version
   needs: ["build-8.1"]
