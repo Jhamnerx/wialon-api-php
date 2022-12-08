@@ -73,6 +73,11 @@ class UnitByNameTest extends TestCase
         $this->assertCount(2, $mockClient->getRequests());
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     * @uses \Xint0\WialonPhp\WialonException
+     */
     public function test_throws_wialon_exception_when_session_id_is_null(): void
     {
         $mockClient = new Client();
@@ -87,6 +92,10 @@ class UnitByNameTest extends TestCase
         $sut->unitByName('F022');
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     */
     public function test_returns_expected_value_on_success(): void
     {
         $baseUri = 'https://track.agilogistics.net';
