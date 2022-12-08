@@ -36,7 +36,9 @@ class Wialon
         ];
         $response = $this->httpClient->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
         if ($response->getStatusCode() === 200) {
-            return json_decode((string)$response->getBody(), true);
+            $data = json_decode((string)$response->getBody(), true);
+            $this->validateResponseError($data);
+            return $data;
         }
 
         throw new \RuntimeException('Request failed');
