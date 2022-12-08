@@ -6,13 +6,13 @@ include:
   paths:
     - vendor/
 
-.do_not_run_for_tags: &do_not_run_for_tags
-  rules:
+.do_not_run_for_tags:
+  rules: &do_not_run_for_tags
     - if: $CI_COMMIT_TAG
       when: never
 
-.changes_in_source_paths: &changes_in_source_paths
-  rules:
+.changes_in_source_paths:
+  rules: &changes_in_source_paths
     - changes:
         paths:
           - src
@@ -30,8 +30,9 @@ include:
 
 test:7.4:
   stage: test
-  <<: *do_not_run_for_tags
-  <<: *changes_in_source_paths
+  rules:
+    - *do_not_run_for_tags
+    - *changes_in_source_paths
   <<: *test7.4-variables
   needs:
     - job: $NEEDS_JOB
@@ -57,8 +58,9 @@ test:7.4:
 
 test:8.0:
   stage: test
-  <<: *do_not_run_for_tags
-  <<: *changes_in_source_paths
+  rules:
+    - *do_not_run_for_tags
+    - *changes_in_source_paths
   needs:
     - job: release-image-8.0
       optional: true
@@ -82,8 +84,9 @@ test:8.0:
         path: coverage80.xml
 test:8.1:
   stage: test
-  <<: *do_not_run_for_tags
-  <<: *changes_in_source_paths
+  rules:
+    - *do_not_run_for_tags
+    - *changes_in_source_paths
   needs:
     - job: release-image-8.1
       optional: true
