@@ -24,6 +24,10 @@ class LoginTest extends TestCase
 {
     use ProvidesServiceErrors;
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     */
     public function test_makes_expected_request(): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -49,6 +53,10 @@ class LoginTest extends TestCase
         $this->assertCount(1, $mockClient->getRequests());
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     */
     public function test_sets_session_id_on_success(): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -71,7 +79,12 @@ class LoginTest extends TestCase
         $this->assertSame($expectedSessionId, $sut->sessionId());
     }
 
-    /** @dataProvider serviceErrorProvider */
+    /**
+     * @dataProvider serviceErrorProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     * @covers \Xint0\WialonPhp\WialonException::serviceError
+     */
     public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -96,6 +109,11 @@ class LoginTest extends TestCase
         $sut->login($token);
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     * @covers \Xint0\WialonPhp\WialonException::fromTransferException
+     */
     public function test_throws_expected_wialon_exception_when_transfer_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -116,6 +134,11 @@ class LoginTest extends TestCase
         }
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     * @covers \Xint0\WialonPhp\WialonException::fromTransferException
+     */
     public function test_throws_expected_wialon_exception_when_request_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -139,6 +162,11 @@ class LoginTest extends TestCase
         }
     }
 
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\Wialon
+     * @covers \Xint0\WialonPhp\WialonException::fromTransferException
+     */
     public function test_throws_expected_wialon_exception_when_network_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
