@@ -53,21 +53,6 @@ class Wialon
         return $data;
     }
 
-    private function validateResponseStatusCode(int $http_status_code): void
-    {
-        if ($http_status_code >= 400 and $http_status_code < 500) {
-            throw WialonException::clientErrorHttpCode($http_status_code);
-        }
-
-        if ($http_status_code >= 500 and $http_status_code < 600) {
-            throw WialonException::serverErrorHttpCode($http_status_code);
-        }
-
-        if ($http_status_code !== 200) {
-            throw WialonException::unexpectedHttpCode($http_status_code);
-        }
-    }
-
     public function httpClient(): ClientInterface
     {
         return $this->httpClient;
@@ -86,10 +71,7 @@ class Wialon
     public function login(string $token): bool
     {
         $response = $this->sendRequest($this->requestFactory->makeLoginRequest($token));
-        if ($response->getStatusCode() !== 200) {
-            return false;
-        }
-
+        $this->validateResponseStatusCode($response->getStatusCode());
         $this->parseLoginResponse($response);
         return $this->sessionId !== null;
     }
@@ -189,6 +171,21 @@ class Wialon
     {
         if ($this->sessionId === null) {
             throw WialonException::noSessionException();
+        }
+    }
+
+    private function validateResponseStatusCode(int $http_status_code): void
+    {
+        if ($http_status_code >= 400 and $http_status_code < 500) {
+            throw WialonException::clientErrorHttpCode($http_status_code);
+        }
+
+        if ($http_status_code >= 500 and $http_status_code < 600) {
+            throw WialonException::serverErrorHttpCode($http_status_code);
+        }
+
+        if ($http_status_code !== 200) {
+            throw WialonException::unexpectedHttpCode($http_status_code);
         }
     }
 
