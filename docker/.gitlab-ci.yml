@@ -3,11 +3,13 @@
   services:
     - name: docker:dind
       alias: docker
-variables:
-  DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: /certs
-  IMAGE_NAME: wialon-php-test-php
-  CONTAINER_IMAGE: '$CI_REGISTRY_IMAGE/wialon-php-test-php'
+
+.docker_in_docker_variables:
+  variables: &docker_in_docker_variables
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    IMAGE_NAME: wialon-php-test-php
+    CONTAINER_IMAGE: '$CI_REGISTRY_IMAGE/wialon-php-test-php'
 
 .changes_in_docker: &docker_changes
   rules:
@@ -27,21 +29,25 @@ variables:
 .variables_74: &variables_74
   variables:
     PHP_VERSION: '7.4'
+    <<: *docker_in_docker_variables
     <<: *image_variables
 
 .variables_80: &variables_80
   variables:
     PHP_VERSION: '8.0'
+    <<: *docker_in_docker_variables
     <<: *image_variables
 
 .variables_81: &variables_81
   variables:
     PHP_VERSION: '8.1'
+    <<: *docker_in_docker_variables
     <<: *image_variables
 
 .variables_82: &variables_82
   variables:
     PHP_VERSION: '8.2'
+    <<: *docker_in_docker_variables
     <<: *image_variables
 
 .cache_for_version: &cache_for_version

@@ -1,5 +1,6 @@
 include:
   - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
+  - template: Code-Quality.gitlab-ci.yml
   - local: docker/.gitlab-ci.yml
 
 .vendor_cache: &vendor_cache
@@ -26,6 +27,14 @@ include:
     PHP_VERSION: '7.4'
     VERSION_SUFFIX: '74'
     IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
+
+code_quality:
+  rules:
+    - if: $CI_CODE_QUALITY_DISABLED
+      when: never
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
 
 test:7.4:
   stage: test
