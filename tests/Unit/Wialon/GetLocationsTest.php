@@ -281,4 +281,66 @@ class GetLocationsTest extends TestCase
             $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
         }
     }
+
+    public function unexpectedHttpCodeProvider(): iterable
+    {
+        for ($code = 100; $code <= 600; $code++) {
+            if ($code === 200) {
+                continue;
+            }
+            $exceptionMessage = "Unexpected code: $code.";
+            $expectedCode = 30000 + $code;
+            if ($code >= 400 && $code < 500) {
+                $exceptionMessage = "Client error code: $code.";
+                $expectedCode = 10000 + $code;
+            }
+            if ($code >= 500 && $code < 600) {
+                $exceptionMessage = "Server error code: $code.";
+                $expectedCode = 20000 + $code;
+            }
+            yield [$code, $exceptionMessage, $expectedCode];
+        }
+    }
+
+    /**
+     * @dataProvider unexpectedHttpCodeProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_when_http_status_is_not_success_code(int $code, string $expected_message, int $expected_exception_code): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            throw new Exception('Unexpected request!');
+        });
+        $gisGeocodeRequestMatcher = new RequestMatcher('gis_geocode', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($gisGeocodeRequestMatcher, function (RequestInterface $request) use ($code) {
+            $stubResponse = $this->createStub(ResponseInterface::class);
+            $stubResponse->method('getStatusCode')->willReturn($code);
+            return $stubResponse;
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        try {
+            $sut->login('test_token');
+            $sut->getLocations(-111.004287, 30.6141861, '32100');
+        } catch (WialonException $exception) {
+            $this->assertSame($expected_message, $exception->getMessage());
+            $this->assertSame($expected_exception_code, $exception->getCode());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
+    }
 }

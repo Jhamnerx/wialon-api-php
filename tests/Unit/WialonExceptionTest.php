@@ -91,4 +91,58 @@ class WialonExceptionTest extends TestCase
         $actual = WialonException::fromTransferException($previousException);
         $this->assertSame($previousException, $actual->getPrevious());
     }
+
+    public function test_client_error_http_status_returns_wialon_exception_instance_with_expected_message(): void
+    {
+        $actual = WialonException::clientErrorHttpCode(400);
+        $this->assertSame('Client error code: 400.', $actual->getMessage());
+    }
+
+    public function test_client_error_http_code_returns_wialon_exception_instance_with_expected_code(): void
+    {
+        $actual = WialonException::clientErrorHttpCode(400);
+        $this->assertSame(10400, $actual->getCode());
+    }
+
+    public function test_client_error_http_code_returns_wialon_exception_instance_with_null_previous_exception(): void
+    {
+        $actual = WialonException::clientErrorHttpCode(400);
+        $this->assertNull($actual->getPrevious());
+    }
+
+    public function test_server_error_http_code_returns_wialon_exception_instance_with_expected_message(): void
+    {
+        $actual = WialonException::serverErrorHttpCode(500);
+        $this->assertSame('Server error code: 500.', $actual->getMessage());
+    }
+
+    public function test_server_error_http_code_returns_wialon_exception_instance_with_expected_code(): void
+    {
+        $actual = WialonException::serverErrorHttpCode(500);
+        $this->assertSame(20500, $actual->getCode());
+    }
+
+    public function test_server_error_http_code_returns_wialon_exception_instance_with_null_previous_exception(): void
+    {
+        $actual = WialonException::serverErrorHttpCode(500);
+        $this->assertNull($actual->getPrevious());
+    }
+
+    public function test_unexpected_http_code_returns_wialon_exception_instance_with_expected_message(): void
+    {
+        $actual = WialonException::unexpectedHttpCode(999);
+        $this->assertSame('Unexpected code: 999.', $actual->getMessage());
+    }
+
+    public function test_unexpected_http_code_returns_wialon_exception_instance_with_expected_code(): void
+    {
+        $actual = WialonException::unexpectedHttpCode(999);
+        $this->assertSame(30999, $actual->getCode());
+    }
+
+    public function test_unexpected_http_code_returns_wialon_exception_instance_with_null_previous_exception(): void
+    {
+        $actual = WialonException::unexpectedHttpCode(999);
+        $this->assertNull($actual->getPrevious());
+    }
 }

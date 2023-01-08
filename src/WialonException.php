@@ -69,4 +69,22 @@ class WialonException extends \RuntimeException
             self::SERVICE_ERROR_MESSAGES[$error_code] : "Unknown service error code $error_code.";
         return new self("Service error: $error_message", $error_code);
     }
+
+    public static function clientErrorHttpCode(int $http_status): self
+    {
+        $error_message = "Client error code: $http_status.";
+        return new self($error_message, 10000 + $http_status);
+    }
+
+    public static function serverErrorHttpCode(int $http_status): self
+    {
+        $error_message = "Server error code: $http_status.";
+        return new self($error_message, 20000 + $http_status);
+    }
+
+    public static function unexpectedHttpCode(int $http_status): self
+    {
+        $error_message = "Unexpected code: $http_status.";
+        return new self($error_message, 30000 + $http_status);
+    }
 }

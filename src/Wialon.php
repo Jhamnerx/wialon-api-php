@@ -47,13 +47,25 @@ class Wialon
             'uid' => $this->user['id'],
         ];
         $response = $this->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
-        if ($response->getStatusCode() === 200) {
-            $data = json_decode((string)$response->getBody(), true);
-            $this->validateResponseError($data);
-            return $data;
+        $this->validateResponseStatusCode($response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        $this->validateResponseError($data);
+        return $data;
+    }
+
+    private function validateResponseStatusCode(int $http_status_code): void
+    {
+        if ($http_status_code >= 400 and $http_status_code < 500) {
+            throw WialonException::clientErrorHttpCode($http_status_code);
         }
 
-        throw new \RuntimeException('Request failed');
+        if ($http_status_code >= 500 and $http_status_code < 600) {
+            throw WialonException::serverErrorHttpCode($http_status_code);
+        }
+
+        if ($http_status_code !== 200) {
+            throw WialonException::unexpectedHttpCode($http_status_code);
+        }
     }
 
     public function httpClient(): ClientInterface
