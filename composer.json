@@ -5,6 +5,12 @@
   "homepage": "https://gitlab.com/xint0-open-source/wialon-php",
   "minimum-stability": "stable",
   "license": "MIT",
+  "readme": "README.md",
+  "support": {
+    "email": "rogelio.jacinto+wialon-php@gmail.com",
+    "issues": "https://gitlab.com/xint0-open-source/wialon-php/-/issues",
+    "source": "https://gitlab.com/xint0-open-source/wialon-php/-/tree/main"
+  },
   "autoload": {
     "psr-4": {
       "Xint0\\WialonPhp\\": "src/"
@@ -18,7 +24,8 @@
   "authors": [
     {
       "name": "Rogelio Jacinto",
-      "email": "rogelio.jacinto@gmail.com"
+      "email": "rogelio.jacinto@gmail.com",
+      "role": "lead"
     }
   ],
   "require": {
