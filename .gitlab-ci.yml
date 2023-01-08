@@ -46,6 +46,7 @@ test:7.4:
     - *run_composer
   script:
     - 'XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit="php${VERSION_SUFFIX}.xml" --coverage-cobertura="coverage${VERSION_SUFFIX}.xml"'
+  coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
     paths:
@@ -75,6 +76,7 @@ test:8.0:
     - *run_composer
   script:
     - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php80.xml --coverage-cobertura=coverage80.xml
+  coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
     paths:
@@ -103,6 +105,7 @@ test:8.1:
     - *run_composer
   script:
     - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php81.xml --coverage-cobertura=coverage81.xml
+  coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
     paths:
@@ -131,6 +134,7 @@ test:8.2:
     - *run_composer
   script:
     - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php82.xml --coverage-cobertura=coverage82.xml
+  coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
     paths:
