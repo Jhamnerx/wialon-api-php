@@ -141,4 +141,24 @@ trait ProvidesServiceErrors
             ],
         ];
     }
+
+    public function unexpectedHttpCodeProvider(): iterable
+    {
+        for ($code = 100; $code <= 600; $code++) {
+            if ($code === 200) {
+                continue;
+            }
+            $exceptionMessage = "Unexpected code: $code.";
+            $expectedCode = 30000 + $code;
+            if ($code >= 400 && $code < 500) {
+                $exceptionMessage = "Client error code: $code.";
+                $expectedCode = 10000 + $code;
+            }
+            if ($code >= 500 && $code < 600) {
+                $exceptionMessage = "Server error code: $code.";
+                $expectedCode = 20000 + $code;
+            }
+            yield [$code, $exceptionMessage, $expectedCode];
+        }
+    }
 }

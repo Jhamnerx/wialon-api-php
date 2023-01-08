@@ -193,4 +193,37 @@ class LoginTest extends TestCase
             $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
         }
     }
+
+    /**
+     * @dataProvider unexpectedHttpCodeProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_when_http_status_is_not_success_code(int $code, string $expected_message, int $expected_exception_code): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $requestMatcher = new RequestMatcher(null, 'track.agilogistics.net');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($code) {
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getStatusCode')->willReturn($code);
+                return $stubResponse;
+            }
+
+            throw new Exception('Unexpected request!');
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        try {
+            $sut->login('test_token');
+        } catch (WialonException $exception) {
+            $this->assertSame($expected_message, $exception->getMessage());
+            $this->assertSame($expected_exception_code, $exception->getCode());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
+    }
 }
