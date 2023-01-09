@@ -47,10 +47,7 @@ class Wialon
             'uid' => $this->user['id'],
         ];
         $response = $this->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
-        $this->validateResponseStatusCode($response->getStatusCode());
-        $data = json_decode((string)$response->getBody(), true);
-        $this->validateResponseError($data);
-        return $data;
+        return $this->parseGetLocationsResponse($response);
     }
 
     public function httpClient(): ClientInterface
@@ -71,7 +68,6 @@ class Wialon
     public function login(string $token): bool
     {
         $response = $this->sendRequest($this->requestFactory->makeLoginRequest($token));
-        $this->validateResponseStatusCode($response->getStatusCode());
         $this->parseLoginResponse($response);
         return $this->sessionId !== null;
     }
@@ -106,9 +102,7 @@ class Wialon
             'to' => 0,
         ];
         $response = $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
-        $data = json_decode((string)$response->getBody(), true);
-        $this->validateResponseError($data);
-        return $data;
+        return $this->parseUnitByNameResponse($response);
     }
 
     private function sendRequest(RequestInterface $request): ResponseInterface
@@ -145,20 +139,6 @@ class Wialon
     private function initializeRequestFactory(?string $baseUri = null): void
     {
         $this->requestFactory = new RequestFactory($baseUri);
-    }
-
-    /**
-     * @param ResponseInterface $response
-     * @return void
-     * @throws WialonException When response has error code.
-     */
-    private function parseLoginResponse(ResponseInterface $response): void
-    {
-        $body = (string)$response->getBody();
-        $data = json_decode($body, true);
-        $this->validateResponseError($data);
-        $this->sessionId = $data['eid'];
-        $this->user = $data['user'];
     }
 
     /**
@@ -205,6 +185,29 @@ class Wialon
         }
     }
 
+    private function parseGetLocationsResponse(ResponseInterface $response): array
+    {
+        $this->validateResponseStatusCode($response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        $this->validateResponseError($data);
+        return $data;
+    }
+
+    /**
+     * @param ResponseInterface $response
+     * @return void
+     * @throws WialonException When response has error code.
+     */
+    private function parseLoginResponse(ResponseInterface $response): void
+    {
+        $this->validateResponseStatusCode($response->getStatusCode());
+        $body = (string)$response->getBody();
+        $data = json_decode($body, true);
+        $this->validateResponseError($data);
+        $this->sessionId = $data['eid'];
+        $this->user = $data['user'];
+    }
+
     /**
      * @param ResponseInterface $response
      * @return void
@@ -219,5 +222,13 @@ class Wialon
             $this->sessionId = null;
             $this->user = null;
         }
+    }
+
+    private function parseUnitByNameResponse(ResponseInterface $response): array
+    {
+        $this->validateResponseStatusCode($response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        $this->validateResponseError($data);
+        return $data;
     }
 }
