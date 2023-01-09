@@ -201,8 +201,7 @@ class Wialon
     private function parseLoginResponse(ResponseInterface $response): void
     {
         $this->validateResponseStatusCode($response->getStatusCode());
-        $body = (string)$response->getBody();
-        $data = json_decode($body, true);
+        $data = json_decode((string)$response->getBody(), true);
         $this->validateResponseError($data);
         $this->sessionId = $data['eid'];
         $this->user = $data['user'];
@@ -215,8 +214,8 @@ class Wialon
      */
     private function parseLogoutResponse(ResponseInterface $response): void
     {
-        $body = (string)$response->getBody();
-        $data = json_decode($body, true);
+        $this->validateResponseStatusCode($response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
         $this->validateResponseError($data);
         if (array_key_exists('error', $data) && $data['error'] === 0) {
             $this->sessionId = null;
