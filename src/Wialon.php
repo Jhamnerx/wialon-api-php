@@ -187,10 +187,7 @@ class Wialon
 
     private function parseGetLocationsResponse(ResponseInterface $response): array
     {
-        $this->validateResponseStatusCode($response->getStatusCode());
-        $data = json_decode((string)$response->getBody(), true);
-        $this->validateResponseError($data);
-        return $data;
+        return $this->validateAndDecodeResponse($response);
     }
 
     /**
@@ -200,9 +197,7 @@ class Wialon
      */
     private function parseLoginResponse(ResponseInterface $response): void
     {
-        $this->validateResponseStatusCode($response->getStatusCode());
-        $data = json_decode((string)$response->getBody(), true);
-        $this->validateResponseError($data);
+        $data = $this->validateAndDecodeResponse($response);
         $this->sessionId = $data['eid'];
         $this->user = $data['user'];
     }
@@ -214,9 +209,7 @@ class Wialon
      */
     private function parseLogoutResponse(ResponseInterface $response): void
     {
-        $this->validateResponseStatusCode($response->getStatusCode());
-        $data = json_decode((string)$response->getBody(), true);
-        $this->validateResponseError($data);
+        $data = $this->validateAndDecodeResponse($response);
         if (array_key_exists('error', $data) && $data['error'] === 0) {
             $this->sessionId = null;
             $this->user = null;
@@ -224,6 +217,11 @@ class Wialon
     }
 
     private function parseUnitByNameResponse(ResponseInterface $response): array
+    {
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    private function validateAndDecodeResponse(ResponseInterface $response): array
     {
         $this->validateResponseStatusCode($response->getStatusCode());
         $data = json_decode((string)$response->getBody(), true);
