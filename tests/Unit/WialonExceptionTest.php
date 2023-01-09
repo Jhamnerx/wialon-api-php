@@ -74,21 +74,21 @@ class WialonExceptionTest extends TestCase
     public function test_from_transfer_exception_returns_wialon_exception_instance_with_expected_code(): void
     {
         $previousException = new TransferException('Request failed.');
-        $actual = WialonException::fromTransferException($previousException);
+        $actual = WialonException::fromClientExceptionInterface($previousException);
         $this->assertSame(9000, $actual->getCode());
     }
 
     public function test_from_transfer_exception_returns_wialon_exception_instance_with_expected_message(): void
     {
         $previousException = new TransferException('Request failed.');
-        $actual = WialonException::fromTransferException($previousException);
+        $actual = WialonException::fromClientExceptionInterface($previousException);
         $this->assertSame('Service request failed.', $actual->getMessage());
     }
 
     public function test_from_transfer_exception_returns_wialon_exception_instance_with_expected_previous_exception(): void
     {
         $previousException = new TransferException('Request failed.');
-        $actual = WialonException::fromTransferException($previousException);
+        $actual = WialonException::fromClientExceptionInterface($previousException);
         $this->assertSame($previousException, $actual->getPrevious());
     }
 

@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp;
 
-use Http\Client\Exception\TransferException;
+use Psr\Http\Client\ClientExceptionInterface;
 
 /**
  * Exception thrown if a Wialon client error occurs.
@@ -48,7 +48,14 @@ class WialonException extends \RuntimeException
         2015 => 'Cannot delete sensor because it is used in another sensor or advanced properties of unit.',
     ];
 
-    public static function fromTransferException(TransferException $exception): self
+    /**
+     * Create exception to be thrown when HTTP client throws exception.
+     *
+     * @param  ClientExceptionInterface  $exception
+     *
+     * @return self
+     */
+    public static function fromClientExceptionInterface(ClientExceptionInterface $exception): self
     {
         return new self('Service request failed.', 9000, $exception);
     }
@@ -56,13 +63,20 @@ class WialonException extends \RuntimeException
     /**
      * Create exception to be thrown when client does not have a session ID.
      *
-     * @return static
+     * @return self
      */
     public static function noSessionException(): self
     {
         return new self('Client does not have session ID.', 9001);
     }
 
+    /**
+     * Create exception to be thrown when response includes error code.
+     *
+     * @param  int  $error_code
+     *
+     * @return self
+     */
     public static function serviceError(int $error_code): self
     {
         $error_message = array_key_exists($error_code, self::SERVICE_ERROR_MESSAGES) ?
@@ -70,18 +84,39 @@ class WialonException extends \RuntimeException
         return new self("Service error: $error_message", $error_code);
     }
 
+    /**
+     * Create exception to be thrown when response HTTP status code is client error code.
+     *
+     * @param  int  $http_status
+     *
+     * @return self
+     */
     public static function clientErrorHttpCode(int $http_status): self
     {
         $error_message = "Client error code: $http_status.";
         return new self($error_message, 10000 + $http_status);
     }
 
+    /**
+     * Create exception to be thrown when response HTTP status code is server error code.
+     *
+     * @param  int  $http_status
+     *
+     * @return self
+     */
     public static function serverErrorHttpCode(int $http_status): self
     {
         $error_message = "Server error code: $http_status.";
         return new self($error_message, 20000 + $http_status);
     }
 
+    /**
+     * Create exception to be thrown when response HTTP status code is not expected code.
+     *
+     * @param  int  $http_status
+     *
+     * @return self
+     */
     public static function unexpectedHttpCode(int $http_status): self
     {
         $error_message = "Unexpected code: $http_status.";

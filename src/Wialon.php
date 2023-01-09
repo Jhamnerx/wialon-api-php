@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp;
 
-use Http\Client\Exception\TransferException;
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -28,6 +28,7 @@ class Wialon
     private RequestFactory $requestFactory;
 
     private ?string $sessionId = null;
+
     private ?array $user = null;
 
     public function __construct(?string $baseUri = null, ?ClientInterface $client = null)
@@ -36,6 +37,18 @@ class Wialon
         $this->initializeRequestFactory($baseUri);
     }
 
+    /**
+     * Returns list of location addresses based on the specified position.
+     *
+     * @param  float  $longitude
+     * @param  float  $latitude
+     * @param  string  $format
+     *
+     * @return array
+     *
+     * @throws WialonException When there is no active session; or when request fails;
+     * or when response status is not success; or when response contains error code.
+     */
     public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
     {
         $this->validateSession();
@@ -50,6 +63,11 @@ class Wialon
         return $this->parseGetLocationsResponse($response);
     }
 
+    /**
+     * Returns the HTTP client used to send requests to the Wialon web service.
+     *
+     * @return ClientInterface
+     */
     public function httpClient(): ClientInterface
     {
         return $this->httpClient;
@@ -63,7 +81,8 @@ class Wialon
      * @param string $token
      * @return bool
      *
-     * @throws WialonException When service returns error, or cannot connect to service.
+     * @throws WialonException When request fails; or when response status is not success;
+     * or when response contains error code.
      */
     public function login(string $token): bool
     {
@@ -72,6 +91,14 @@ class Wialon
         return $this->sessionId !== null;
     }
 
+    /**
+     * Ends the current active session.
+     *
+     * @return void
+     *
+     * @throws WialonException When there is no active session; or when request fails;
+     * or when response status is not success; or when response contains error code.
+     */
     public function logout(): void
     {
         $this->validateSession();
@@ -79,11 +106,26 @@ class Wialon
         $this->parseLogoutResponse($response);
     }
 
+    /**
+     * Returns the current session identifier; `null` when there is no current session.
+     *
+     * @return string|null
+     */
     public function sessionId(): ?string
     {
         return $this->sessionId;
     }
 
+    /**
+     * Returns list of units that match the specified name pattern.
+     *
+     * @param  string  $name
+     *
+     * @return array
+     *
+     * @throws WialonException When request fails; or when response code is not success;
+     * or when response containse error code.
+     */
     public function unitByName(string $name): array
     {
         $this->validateSession();
@@ -105,12 +147,19 @@ class Wialon
         return $this->parseUnitByNameResponse($response);
     }
 
+    /**
+     * @param  RequestInterface  $request
+     *
+     * @return ResponseInterface
+     *
+     * @throws WialonException When HTTP request fails.
+     */
     private function sendRequest(RequestInterface $request): ResponseInterface
     {
         try {
             return $this->httpClient->sendRequest($request);
-        } catch (TransferException $exception) {
-            throw WialonException::fromTransferException($exception);
+        } catch (ClientExceptionInterface $exception) {
+            throw WialonException::fromClientExceptionInterface($exception);
         }
     }
 
@@ -145,6 +194,7 @@ class Wialon
      * Verifies session ID is valid.
      *
      * @return void
+     *
      * @throws WialonException When session ID is `null`.
      */
     private function validateSession(): void
@@ -154,6 +204,87 @@ class Wialon
         }
     }
 
+    /**
+     * @param  ResponseInterface  $response
+     *
+     * @return array
+     *
+     * @throws WialonException When response HTTP status code is not success;
+     * or when response contains error code.
+     */
+    private function parseGetLocationsResponse(ResponseInterface $response): array
+    {
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * @param  ResponseInterface  $response
+     *
+     * @return void
+     *
+     * @throws WialonException When response HTTP status code is not success;
+     * or when response contains error code.
+     */
+    private function parseLoginResponse(ResponseInterface $response): void
+    {
+        $data = $this->validateAndDecodeResponse($response);
+        $this->sessionId = $data['eid'];
+        $this->user = $data['user'];
+    }
+
+    /**
+     * @param ResponseInterface $response
+     *
+     * @return void
+     *
+     * @throws WialonException When response HTTP status code is not success;
+     * or when response contains error code.
+     */
+    private function parseLogoutResponse(ResponseInterface $response): void
+    {
+        $data = $this->validateAndDecodeResponse($response);
+        if (array_key_exists('error', $data) && $data['error'] === 0) {
+            $this->sessionId = null;
+            $this->user = null;
+        }
+    }
+
+    /**
+     * @param  ResponseInterface  $response
+     *
+     * @return array
+     *
+     * @throws WialonException When response HTTP status code is not success;
+     * or when response contains error code.
+     */
+    private function parseUnitByNameResponse(ResponseInterface $response): array
+    {
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * @param  ResponseInterface  $response
+     *
+     * @return array
+     *
+     * @throws WialonException When response HTTP status code is not success;
+     * or when response body has error code.
+     */
+    private function validateAndDecodeResponse(ResponseInterface $response): array
+    {
+        $this->validateResponseStatusCode($response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        $this->validateResponseError($data);
+        return $data;
+    }
+
+    /**
+     * @param  int  $http_status_code
+     *
+     * @return void
+     *
+     * @throws WialonException When HTTP response status code is not success.
+     */
     private function validateResponseStatusCode(int $http_status_code): void
     {
         if ($http_status_code >= 400 and $http_status_code < 500) {
@@ -172,7 +303,8 @@ class Wialon
     /**
      * Validates if response data contains error code.
      *
-     * @param array $data
+     * @param  array  $data
+     *
      * @return void
      *
      * @throws WialonException When response data contains error code.
@@ -183,49 +315,5 @@ class Wialon
         if ($error_code !== 0) {
             throw WialonException::serviceError($error_code);
         }
-    }
-
-    private function parseGetLocationsResponse(ResponseInterface $response): array
-    {
-        return $this->validateAndDecodeResponse($response);
-    }
-
-    /**
-     * @param ResponseInterface $response
-     * @return void
-     * @throws WialonException When response has error code.
-     */
-    private function parseLoginResponse(ResponseInterface $response): void
-    {
-        $data = $this->validateAndDecodeResponse($response);
-        $this->sessionId = $data['eid'];
-        $this->user = $data['user'];
-    }
-
-    /**
-     * @param ResponseInterface $response
-     * @return void
-     * @throws WialonException When response contains error code.
-     */
-    private function parseLogoutResponse(ResponseInterface $response): void
-    {
-        $data = $this->validateAndDecodeResponse($response);
-        if (array_key_exists('error', $data) && $data['error'] === 0) {
-            $this->sessionId = null;
-            $this->user = null;
-        }
-    }
-
-    private function parseUnitByNameResponse(ResponseInterface $response): array
-    {
-        return $this->validateAndDecodeResponse($response);
-    }
-
-    private function validateAndDecodeResponse(ResponseInterface $response): array
-    {
-        $this->validateResponseStatusCode($response->getStatusCode());
-        $data = json_decode((string)$response->getBody(), true);
-        $this->validateResponseError($data);
-        return $data;
     }
 }
