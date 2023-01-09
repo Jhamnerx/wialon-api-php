@@ -288,6 +288,9 @@ class UnitByNameTest extends TestCase
 
     /**
      * @dataProvider unexpectedHttpCodeProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     *
      * @param  int  $http_status
      * @param  string  $expected_message
      * @param  int  $expected_code
