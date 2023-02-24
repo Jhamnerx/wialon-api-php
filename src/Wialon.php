@@ -18,6 +18,7 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\UriInterface;
 use Xint0\WialonPhp\Factories\HttpClientFactory;
 use Xint0\WialonPhp\Factories\RequestFactory;
 
@@ -35,6 +36,11 @@ class Wialon
     {
         $this->initializeHttpClient($client);
         $this->initializeRequestFactory($baseUri);
+    }
+
+    public function baseUri(): UriInterface
+    {
+        return $this->requestFactory->baseUri();
     }
 
     /**
