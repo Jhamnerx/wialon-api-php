@@ -14,15 +14,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use GuzzleHttp\Psr7\Utils;
 use Http\Discovery\ClassDiscovery;
 use Http\Discovery\Strategy\MockClientStrategy;
-use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
 use PHPUnit\Framework\Assert;
 use Psr\Http\Client\ClientInterface;
-use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\UriInterface;
 use Xint0\WialonPhp\Wialon;
 use Tests\TestCase;
 
@@ -64,5 +61,17 @@ class WialonTest extends TestCase
         $httpClient = new Client();
         $sut = new Wialon(null, $httpClient);
         $this->assertSame($httpClient, $sut->httpClient());
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
+    public function test_base_uri_returns_default_value_when_not_specified(): void
+    {
+        $sut = new Wialon();
+        $this->assertInstanceOf(UriInterface::class, $sut->baseUri());
+        $this->assertSame('https', $sut->baseUri()->getScheme());
+        $this->assertSame('hst-api.wialon.com', $sut->baseUri()->getHost());
     }
 }
