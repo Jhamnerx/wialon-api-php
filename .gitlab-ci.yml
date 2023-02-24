@@ -23,12 +23,9 @@ include:
   before_script:
     - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720
     - composer install
-
-.test:7.4-variables: &test74-variables
-  variables:
-    PHP_VERSION: '7.4'
-    VERSION_SUFFIX: '74'
-    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
+.test_script: &test_script
+  script:
+    - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="php${VERSION_SUFFIX}.xml" --coverage-cobertura="coverage${VERSION_SUFFIX}.xml"'
 
 code_quality:
   rules:
@@ -45,7 +42,10 @@ test:7.4:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
-  <<: *test74-variables
+  variables:
+    PHP_VERSION: '7.4'
+    VERSION_SUFFIX: '74'
+    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
   needs:
     - job: 'release-image-7.4'
       optional: true
@@ -54,8 +54,7 @@ test:7.4:
     <<: *vendor_cache
     key: "PHP${VERSION_SUFFIX}-${CI_COMMIT_REF_SLUG}"
   <<: *test_before_script
-  script:
-    - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="php${VERSION_SUFFIX}.xml" --coverage-cobertura="coverage${VERSION_SUFFIX}.xml"'
+  <<: *test_script
   coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
@@ -75,6 +74,10 @@ test:8.0:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
+  variables:
+    PHP_VERSION: '8.0'
+    VERSION_SUFFIX: '80'
+    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
   needs:
     - job: release-image-8.0
       optional: true
@@ -83,8 +86,7 @@ test:8.0:
     <<: *vendor_cache
     key: "PHP80-${CI_COMMIT_REF_SLUG}"
   <<: *test_before_script
-  script:
-    - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php80.xml --coverage-cobertura=coverage80.xml
+  <<: *test_script
   coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
@@ -103,6 +105,10 @@ test:8.1:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
+  variables:
+    PHP_VERSION: '8.1'
+    VERSION_SUFFIX: '81'
+    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
   needs:
     - job: release-image-8.1
       optional: true
@@ -111,8 +117,7 @@ test:8.1:
     <<: *vendor_cache
     key: "PHP81-${CI_COMMIT_REF_SLUG}"
   <<: *test_before_script
-  script:
-    - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php81.xml --coverage-cobertura=coverage81.xml
+  <<: *test_script
   coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
@@ -131,6 +136,10 @@ test:8.2:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - *do_not_run_for_tags
     - *changes_in_source_paths
+  variables:
+    PHP_VERSION: '8.2'
+    VERSION_SUFFIX: '82'
+    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
   needs:
     - job: release-image-8.2
       optional: true
@@ -139,8 +148,7 @@ test:8.2:
     <<: *vendor_cache
     key: "PHP82-${CI_COMMIT_REF_SLUG}"
   <<: *test_before_script
-  script:
-    - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php82.xml --coverage-cobertura=coverage82.xml
+  <<: *test_script
   coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
