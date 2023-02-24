@@ -19,8 +19,10 @@ include:
         - src/**/*
         - tests/**/*
 
-.run_composer: &run_composer
-  composer install
+.test_before_script: &test_before_script
+  before_script:
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720
+    - composer install
 
 .test:7.4-variables: &test74-variables
   variables:
@@ -51,10 +53,9 @@ test:7.4:
   cache:
     <<: *vendor_cache
     key: "PHP${VERSION_SUFFIX}-${CI_COMMIT_REF_SLUG}"
-  before_script:
-    - *run_composer
+  <<: *test_before_script
   script:
-    - 'XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit="php${VERSION_SUFFIX}.xml" --coverage-cobertura="coverage${VERSION_SUFFIX}.xml"'
+    - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="php${VERSION_SUFFIX}.xml" --coverage-cobertura="coverage${VERSION_SUFFIX}.xml"'
   coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
@@ -81,8 +82,7 @@ test:8.0:
   cache:
     <<: *vendor_cache
     key: "PHP80-${CI_COMMIT_REF_SLUG}"
-  before_script:
-    - *run_composer
+  <<: *test_before_script
   script:
     - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php80.xml --coverage-cobertura=coverage80.xml
   coverage: /^\s*Lines:\s*\d+.\d+\%/
@@ -110,8 +110,7 @@ test:8.1:
   cache:
     <<: *vendor_cache
     key: "PHP81-${CI_COMMIT_REF_SLUG}"
-  before_script:
-    - *run_composer
+  <<: *test_before_script
   script:
     - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php81.xml --coverage-cobertura=coverage81.xml
   coverage: /^\s*Lines:\s*\d+.\d+\%/
@@ -139,8 +138,7 @@ test:8.2:
   cache:
     <<: *vendor_cache
     key: "PHP82-${CI_COMMIT_REF_SLUG}"
-  before_script:
-    - *run_composer
+  <<: *test_before_script
   script:
     - XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text --colors=never --log-junit=php82.xml --coverage-cobertura=coverage82.xml
   coverage: /^\s*Lines:\s*\d+.\d+\%/
