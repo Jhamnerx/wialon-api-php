@@ -194,4 +194,36 @@ class RequestFactoryTest extends TestCase
         $actual = $sut->makeGisGeocodeRequest($params);
         $this->assertSame($expected, (string)$actual->getBody());
     }
+
+    public function test_make_geofences_by_resource_id_request_returns_request_interface_with_expected_headers(): void
+    {
+        $expected_headers = [
+            'Host' => ['hst-api.wialon.com'],
+            'Accept' => ['application/json'],
+            'Content-Type' => ['application/x-www-form-urlencoded'],
+        ];
+
+        $session_id = 'test_session_id';
+        $resource_id = 1234;
+        $sut = new RequestFactory();
+        $actual = $sut->makeGeofencesByResourceIdRequest($resource_id, $session_id);
+        $this->assertSame($expected_headers, $actual->getHeaders());
+    }
+
+    public function test_make_geofences_by_resource_id_request_returns_request_interface_with_expected_body(): void
+    {
+        $session_id = 'test_session_id';
+        $resource_id = 1234;
+        $params = [
+            'itemId' => $resource_id,
+            'flags' => 0x10,
+        ];
+        $expected_body = 'svc=' . urlencode('resource/get_zone_data') .
+            '&params=' . urlencode(json_encode($params)) .
+            '&sid=' . urlencode($session_id);
+
+        $sut = new RequestFactory();
+        $actual = $sut->makeGeofencesByResourceIdRequest($resource_id, $session_id);
+        $this->assertSame($expected_body, (string) $actual->getBody());
+    }
 }
