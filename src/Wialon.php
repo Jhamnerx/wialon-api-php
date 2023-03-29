@@ -45,6 +45,7 @@ class Wialon
 
     public function geofencesByResourceId(int $resource_id)
     {
+        $this->validateSession();
         $this->sendRequest($this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId));
     }
 
