@@ -42,6 +42,11 @@ class RequestFactory
         return $this->baseUri;
     }
 
+    public function makeGeofencesByResourceIdRequest(int $resource_id, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->getResourceGetZoneDataParams($resource_id, $session_id)));
+    }
+
     public function makeGisGeocodeRequest(array $params): RequestInterface
     {
         return $this->makeRequest(self::encodeParams($params), self::PATH_GIS_GEOCODE);
@@ -103,6 +108,18 @@ class RequestFactory
         return [
             'svc' => 'core/logout',
             'params' => '{}',
+            'sid' => $session_id,
+        ];
+    }
+
+    private function getResourceGetZoneDataParams(int $resource_id, string $session_id): array
+    {
+        return [
+            'svc' => 'resource/get_zone_data',
+            'params' => json_encode([
+                'itemId' => $resource_id,
+                'flags' => 0x10,
+            ]),
             'sid' => $session_id,
         ];
     }
