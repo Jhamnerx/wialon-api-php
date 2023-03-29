@@ -46,7 +46,9 @@ class Wialon
     public function geofencesByResourceId(int $resource_id)
     {
         $this->validateSession();
-        $this->sendRequest($this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId));
+        return $this->parseGeofencesByResourceIdResponse(
+            $this->sendRequest($this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId))
+        );
     }
 
     /**
@@ -214,6 +216,11 @@ class Wialon
         if ($this->sessionId === null) {
             throw WialonException::noSessionException();
         }
+    }
+
+    private function parseGeofencesByResourceIdResponse(ResponseInterface $response): array
+    {
+        return $this->validateAndDecodeResponse($response);
     }
 
     /**
