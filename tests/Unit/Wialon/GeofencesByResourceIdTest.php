@@ -4,6 +4,7 @@ namespace Tests\Unit\Wialon;
 
 use Exception;
 use GuzzleHttp\Psr7\Utils;
+use Http\Client\Exception\NetworkException;
 use Http\Client\Exception\RequestException;
 use Http\Client\Exception\TransferException;
 use Http\Discovery\Psr17FactoryDiscovery;
@@ -238,6 +239,46 @@ class GeofencesByResourceIdTest extends TestCase
             $this->assertSame(9000, $exception->getCode());
             $this->assertInstanceOf(RequestException::class, $exception->getPrevious());
             $this->assertSame('Invalid request', $exception->getPrevious()->getMessage());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_expected_wialon_exception_when_client_throws_network_exception(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) {
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $loginResponseBody = $this->getFixtureContents('login_response.json');
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Psr17FactoryDiscovery::findStreamFactory()->createStream($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            if (str_contains($requestBody, 'svc=' . urlencode('resource/get_zone_data'))) {
+                throw new NetworkException('Network failure', $request);
+            }
+            throw new Exception('Unexpected request');
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+        try {
+            $sut->geofencesByResourceId(1234);
+        } catch (WialonException $exception) {
+            $this->assertSame('Service request failed.', $exception->getMessage());
+            $this->assertSame(9000, $exception->getCode());
+            $this->assertInstanceOf(NetworkException::class, $exception->getPrevious());
+            $this->assertSame('Network failure', $exception->getPrevious()->getMessage());
         } catch (Throwable $exception) {
             $exceptionClass = get_class($exception);
             $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
