@@ -43,6 +43,11 @@ class Wialon
         return $this->requestFactory->baseUri();
     }
 
+    public function geofencesByResourceId(int $resource_id)
+    {
+        $this->sendRequest($this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId));
+    }
+
     /**
      * Returns list of location addresses based on the specified position.
      *
