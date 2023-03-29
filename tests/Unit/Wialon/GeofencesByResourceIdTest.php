@@ -2,7 +2,9 @@
 
 namespace Tests\Unit\Wialon;
 
+use Exception;
 use GuzzleHttp\Psr7\Utils;
+use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
 use Psr\Http\Message\RequestInterface;
@@ -23,7 +25,7 @@ class GeofencesByResourceIdTest extends TestCase
     {
         $baseUri = 'https://track.agilogistics.net';
         $mockClient = new Client();
-        $mockClient->setDefaultException(new \Exception('Unexpected request'));
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
         $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
         $loginResponseBody = $this->getFixtureContents('login_response.json');
         $session_id = json_decode($loginResponseBody, true)['eid'];
@@ -42,7 +44,7 @@ class GeofencesByResourceIdTest extends TestCase
                 $stubResponse->method('getStatusCode')->willReturn(200);
                 return $stubResponse;
             }
-            throw new \Exception('Unexpected request');
+            throw new Exception('Unexpected request');
         });
         $resource_id = 1234;
 
@@ -68,7 +70,7 @@ class GeofencesByResourceIdTest extends TestCase
     public function test_throws_wialon_exception_when_session_id_is_null(): void
     {
         $mockClient = new Client();
-        $mockClient->setDefaultException(new \Exception('Unexpected request'));
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
 
         $sut = new Wialon('https://track.agilogistics.net', $mockClient);
 
@@ -77,5 +79,44 @@ class GeofencesByResourceIdTest extends TestCase
         $this->expectExceptionCode(9001);
 
         $sut->geofencesByResourceId(1234);
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
+    public function test_returns_expected_value_on_success(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $resourceZoneDataResponseBody = $this->getFixtureContents('resource_zone_data_response.json');
+        $expected = json_decode($resourceZoneDataResponseBody, true);
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($resourceZoneDataResponseBody) {
+            $loginResponseBody = $this->getFixtureContents('login_response.json');
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Psr17FactoryDiscovery::findStreamFactory()->createStream($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            if (str_contains($requestBody, 'svc=' . urlencode('resource/get_zone_data'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Psr17FactoryDiscovery::findStreamFactory()->createStream($resourceZoneDataResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            throw new Exception('Unexpected request');
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+
+        $actual = $sut->geofencesByResourceId(1234);
+
+        $this->assertSame($expected, $actual);
     }
 }
