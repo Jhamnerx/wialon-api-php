@@ -284,4 +284,45 @@ class GeofencesByResourceIdTest extends TestCase
             $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
         }
     }
+
+    /**
+     * @dataProvider unexpectedHttpCodeProvider
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_when_http_status_code_is_not_success(int $http_status, string $expected_message, int $expected_code): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($http_status) {
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $loginResponseBody = $this->getFixtureContents('login_response.json');
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Psr17FactoryDiscovery::findStreamFactory()->createStream($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            if (str_contains($requestBody, 'svc=' . urlencode('resource/get_zone_data'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getStatusCode')->willReturn($http_status);
+                return $stubResponse;
+            }
+            throw new Exception('Unexpected request');
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+        try {
+            $sut->geofencesByResourceId(1234);
+        } catch (WialonException $exception) {
+            $this->assertSame($expected_message, $exception->getMessage());
+            $this->assertSame($expected_code, $exception->getCode());
+        } catch (Throwable $exception) {
+            $exceptionClass = get_class($exception);
+            $this->fail("Unexpected exception [$exceptionClass]: {$exception->getMessage()}");
+        }
+    }
 }
