@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp;
 
+use PHPUnit\Exception;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -43,7 +44,19 @@ class Wialon
         return $this->requestFactory->baseUri();
     }
 
-    public function geofencesByResourceId(int $resource_id)
+    /**
+     * Returns list of geofences available in the specified resource.
+     *
+     * @param  int  $resource_id
+     *
+     * @return array
+     *
+     * @throws WialonException When there is no active session.
+     * @throws WialonException When request fails.
+     * @throws WialonException When response status is not success.
+     * @throws WialonException When response contains service error code.
+     */
+    public function geofencesByResourceId(int $resource_id): array
     {
         $this->validateSession();
         return $this->parseGeofencesByResourceIdResponse(
