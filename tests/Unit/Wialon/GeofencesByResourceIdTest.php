@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Unit\Wialon;
+
+use GuzzleHttp\Psr7\Utils;
+use Http\Message\RequestMatcher\RequestMatcher;
+use Http\Mock\Client;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Tests\TestCase;
+use Xint0\WialonPhp\Wialon;
+
+/**
+ * @covers \Xint0\WialonPhp\Wialon
+ */
+class GeofencesByResourceIdTest extends TestCase
+{
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
+    public function test_makes_expected_request(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new \Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $loginResponseBody = $this->getFixtureContents('login_response.json');
+        $session_id = json_decode($loginResponseBody, true)['eid'];
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($loginResponseBody) {
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            if (str_contains($requestBody, 'svc=' . urlencode('resource/get_zone_data'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($this->getFixtureContents('resource_zone_data_response.json')));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            throw new \Exception('Unexpected request');
+        });
+        $resource_id = 1234;
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+        $sut->geofencesByResourceId($resource_id);
+        $requests = $mockClient->getRequests();
+        $this->assertCount(2, $requests);
+        $getZoneDataRequest = $requests[1];
+        $expectedBody = 'svc=' . urlencode('resource/get_zone_data') .
+            '&params=' . urlencode(json_encode([
+                'itemId' => $resource_id,
+                'flags' => 0x10,
+            ])) .
+            '&sid=' . urlencode($session_id);
+        $this->assertSame($expectedBody, (string) $getZoneDataRequest->getBody());
+    }
+}
