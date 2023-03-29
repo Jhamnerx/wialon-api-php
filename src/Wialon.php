@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp;
 
-use PHPUnit\Exception;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
