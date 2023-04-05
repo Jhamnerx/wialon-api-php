@@ -293,4 +293,19 @@ class RequestFactoryTest extends TestCase
             throw $exception;
         }
     }
+
+    public function test_new_instance_with_uri_interface_custom_base_uri(): void
+    {
+        $expected = Psr17FactoryDiscovery::findUriFactory()->createUri('https://example.com:8080');
+        $sut = new RequestFactory($expected);
+        $this->assertSame($expected, $sut->baseUri());
+    }
+
+    public function test_base_uri_does_not_change_base_uri_value_when_new_value_cannot_be_parsed(): void
+    {
+        $sut = new RequestFactory();
+        $original = $sut->baseUri();
+        $actual = $sut->baseUri('scheme://host.com:test/');
+        $this->assertSame($original, $actual);
+    }
 }
