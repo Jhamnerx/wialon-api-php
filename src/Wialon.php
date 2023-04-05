@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp;
 
+use InvalidArgumentException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -32,15 +33,40 @@ class Wialon
 
     private ?array $user = null;
 
-    public function __construct(?string $baseUri = null, ?ClientInterface $client = null)
+    /**
+     * Creates a new instance of the Wialon service.
+     *
+     * @param  UriInterface|string|null  $baseUri  Optional custom service base
+     * URI. If not specified the service base URI is
+     * `https://hst-api.wialon.com`.
+     * @param  ClientInterface|null  $client  Optional PSR-7 HTTP client
+     * implementation. If not specified the service tries to discover an
+     * implementation.
+     *
+     * @throws InvalidArgumentException When `$baseUri` is not valid.
+     */
+    public function __construct($baseUri = null, ?ClientInterface $client = null)
     {
         $this->initializeHttpClient($client);
         $this->initializeRequestFactory($baseUri);
     }
 
-    public function baseUri(): UriInterface
+    /**
+     * Gets or sets the service base URI.
+     *
+     * When the optional `$new_uri` value parameter is specified the service
+     * base URI is updated if valid.
+     *
+     * If the `$new_uri` value is not valid or is `null` (not specified) the
+     * service base URI is not updated.
+     *
+     * @param UriInterface|string|null $new_uri The new service base URI value.
+     *
+     * @return UriInterface
+     */
+    public function baseUri($new_uri = null): UriInterface
     {
-        return $this->requestFactory->baseUri();
+        return $this->requestFactory->baseUri($new_uri);
     }
 
     /**
@@ -150,7 +176,7 @@ class Wialon
      * @return array
      *
      * @throws WialonException When request fails; or when response code is not success;
-     * or when response containse error code.
+     * or when response contains error code.
      */
     public function unitByName(string $name): array
     {
@@ -211,7 +237,14 @@ class Wialon
         $this->httpClient = $factory->make();
     }
 
-    private function initializeRequestFactory(?string $baseUri = null): void
+    /**
+     * @param  UriInterface|string|null  $baseUri
+     *
+     * @return void
+     *
+     * @throws InvalidArgumentException When `$baseUri` is not valid.
+     */
+    private function initializeRequestFactory($baseUri = null): void
     {
         $this->requestFactory = new RequestFactory($baseUri);
     }

@@ -74,4 +74,17 @@ class WialonTest extends TestCase
         $this->assertSame('https', $sut->baseUri()->getScheme());
         $this->assertSame('hst-api.wialon.com', $sut->baseUri()->getHost());
     }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
+    public function test_base_uri_changes_the_base_uri_value(): void
+    {
+        $sut = new Wialon();
+        $sut->baseUri('http://example.com/test');
+        $this->assertSame('http', $sut->baseUri()->getScheme());
+        $this->assertSame('example.com', $sut->baseUri()->getHost());
+        $this->assertSame('/test', $sut->baseUri()->getPath());
+    }
 }

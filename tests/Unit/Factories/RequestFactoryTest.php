@@ -12,6 +12,7 @@
 
 namespace Tests\Unit\Factories;
 
+use Http\Discovery\Psr17FactoryDiscovery;
 use Xint0\WialonPhp\Factories\RequestFactory;
 use Tests\TestCase;
 
@@ -225,5 +226,71 @@ class RequestFactoryTest extends TestCase
         $sut = new RequestFactory();
         $actual = $sut->makeGeofencesByResourceIdRequest($resource_id, $session_id);
         $this->assertSame($expected_body, (string) $actual->getBody());
+    }
+
+    public function test_base_uri_sets_base_uri_value_from_string(): void
+    {
+        $sut = new RequestFactory();
+        $expected_base_uri_string = 'http://example.com';
+        $actual = $sut->baseUri($expected_base_uri_string);
+        $this->assertSame($expected_base_uri_string, (string)$actual);
+        $this->assertSame('http', $actual->getScheme());
+        $this->assertSame('example.com', $actual->getHost());
+    }
+
+    public function test_base_uri_sets_base_uri_value_from_uri_interface(): void
+    {
+        $sut = new RequestFactory();
+        $expected_base_uri = Psr17FactoryDiscovery::findUriFactory()->createUri()
+            ->withScheme('https')
+            ->withHost('example.com');
+        $actual = $sut->baseUri($expected_base_uri);
+        $this->assertSame($expected_base_uri, $actual);
+    }
+
+    public function test_base_uri_does_not_change_base_uri_value_when_new_value_is_null(): void
+    {
+        $expected_base_uri = Psr17FactoryDiscovery::findUriFactory()->createUri('https://example.com');
+        $sut = new RequestFactory();
+        $sut->baseUri($expected_base_uri);
+        /** @noinspection PhpRedundantOptionalArgumentInspection */
+        $actual = $sut->baseUri(null);
+        $this->assertSame($expected_base_uri, $actual);
+    }
+
+    public function test_base_uri_does_not_change_base_uri_value_when_new_value_does_not_have_scheme(): void
+    {
+        $sut = new RequestFactory();
+        $original = $sut->baseUri();
+        $actual = $sut->baseUri('//example.com');
+        $this->assertSame($original, $actual);
+    }
+
+    public function test_base_uri_does_not_change_base_uri_value_when_new_value_does_not_have_host(): void
+    {
+        $sut = new RequestFactory();
+        $original = $sut->baseUri();
+        $new_base_uri = Psr17FactoryDiscovery::findUriFactory()->createUri()->withScheme('test')->withHost('');
+        $actual = $sut->baseUri($new_base_uri);
+        $this->assertNotSame($new_base_uri, $actual);
+        $this->assertSame($original, $actual);
+    }
+
+    public function test_constructor_throws_invalid_argument_exception_when_base_uri_is_not_valid(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The base URI value "//example.com" is not valid.');
+        new RequestFactory('//example.com');
+    }
+
+    public function test_constructor_throws_invalid_argument_exception_when_base_uri_cannot_be_parsed(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        try {
+            new RequestFactory('scheme://host.com:test/');
+        } catch (\Throwable $exception) {
+            $this->assertNotNull($exception->getPrevious());
+            throw $exception;
+        }
     }
 }

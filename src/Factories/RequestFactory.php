@@ -15,10 +15,12 @@ declare(strict_types=1);
 namespace Xint0\WialonPhp\Factories;
 
 use Http\Discovery\Psr17FactoryDiscovery;
+use InvalidArgumentException;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UriInterface;
+use Throwable;
 
 class RequestFactory
 {
@@ -30,15 +32,39 @@ class RequestFactory
     protected RequestFactoryInterface $requestFactory;
     protected StreamFactoryInterface $streamFactory;
 
-    public function __construct(?string $baseUri = null)
+    /**
+     * Creates a new request factory
+     *
+     * @param string|UriInterface|null $baseUri Service base URI
+     *
+     * @throws InvalidArgumentException When custom service base URI is not valid.
+     */
+    public function __construct($baseUri = null)
     {
         $this->initializeBaseUri($baseUri);
         $this->requestFactory = Psr17FactoryDiscovery::findRequestFactory();
         $this->streamFactory = Psr17FactoryDiscovery::findStreamFactory();
     }
 
-    public function baseUri(): UriInterface
+    /**
+     * Gets or sets service base URI.
+     *
+     * When optional new value parameter is specified the service base URI
+     * value is updated if valid.
+     *
+     * If the new value is not valid or `null` (not specified) the service
+     * base URI is not updated.
+     *
+     * @param UriInterface|string|null $new_value Optional new service base
+     * URI value.
+     *
+     * @return UriInterface The current service base URI.
+     */
+    public function baseUri($new_value = null): UriInterface
     {
+        if (null !== $new_value) {
+            $this->setBaseUri($new_value);
+        }
         return $this->baseUri;
     }
 
@@ -79,6 +105,28 @@ class RequestFactory
         );
     }
 
+    private function initializeBaseUri($uri): void
+    {
+        if ($uri instanceof UriInterface) {
+            $baseUri = $uri;
+        } else {
+            $uri = $uri ?? self::DEFAULT_BASE_URI;
+            try {
+                $baseUri = Psr17FactoryDiscovery::findUriFactory()->createUri($uri);
+            } catch (Throwable $exception) {
+                throw new InvalidArgumentException(
+                    sprintf('The base URI value "%s" is not valid.', $uri),
+                    0,
+                    $exception
+                );
+            }
+        }
+        if (! $this->validateBaseUri($baseUri)) {
+            throw new InvalidArgumentException(sprintf('The base URI value "%s" is not valid.', $uri), 0);
+        }
+        $this->baseUri = $baseUri;
+    }
+
     private function makeRequest(string $content, string $path = self::PATH_AJAX): RequestInterface
     {
         $body = $this->streamFactory->createStream($content);
@@ -89,10 +137,26 @@ class RequestFactory
             ->withBody($body);
     }
 
-    private function initializeBaseUri(?string $baseUri): void
+    private function setBaseUri($newBaseUri): void
     {
-        $uriFactory = Psr17FactoryDiscovery::findUriFactory();
-        $this->baseUri = $uriFactory->createUri($baseUri ?? self::DEFAULT_BASE_URI);
+        if ($newBaseUri instanceof UriInterface) {
+            $baseUri = $newBaseUri;
+        } else {
+            $uriFactory = Psr17FactoryDiscovery::findUriFactory();
+            try {
+                $baseUri = $uriFactory->createUri($newBaseUri);
+            } catch (Throwable $exception) {
+                return;
+            }
+        }
+        if ($this->validateBaseUri($baseUri)) {
+            $this->baseUri = $baseUri;
+        }
+    }
+
+    private function validateBaseUri(UriInterface $uri): bool
+    {
+        return ('' !== $uri->getScheme()) && ('' !== $uri->getHost());
     }
 
     private function getLoginRequestParams(string $token): array
