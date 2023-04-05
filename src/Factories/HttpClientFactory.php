@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp\Factories;
 
-use Http\Discovery\HttpClientDiscovery;
+use Http\Discovery\Psr18ClientDiscovery;
 use Psr\Http\Client\ClientInterface;
 
 class HttpClientFactory
 {
     public function make(): ClientInterface
     {
-        return HttpClientDiscovery::find();
+        return Psr18ClientDiscovery::find();
     }
 }
