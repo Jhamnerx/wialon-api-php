@@ -21,7 +21,7 @@ include:
 
 .test_before_script: &test_before_script
   before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720,51C67305FFC2E5C0
     - composer install
 .test_script: &test_script
   script:
