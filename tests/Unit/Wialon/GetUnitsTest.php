@@ -20,6 +20,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\TestCase;
 use Xint0\WialonPhp\Wialon;
+use Xint0\WialonPhp\WialonException;
 
 /**
  * @covers \Xint0\WialonPhp\Wialon
@@ -78,5 +79,23 @@ class GetUnitsTest extends TestCase
             ])) .
             '&sid=' . urlencode($session_id);
         $this->assertSame($expectedBody, (string)$getUnitsRequest->getBody());
+    }
+
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     * @uses \Xint0\WialonPhp\WialonException
+     */
+    public function test_throws_wialon_exception_when_session_id_is_null(): void
+    {
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+
+        $sut = new Wialon('https://track.agilogistics.net', $mockClient);
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionMessage('Client does not have session ID.');
+        $this->expectExceptionCode(9001);
+
+        $sut->getUnits();
     }
 }
