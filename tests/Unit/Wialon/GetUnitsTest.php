@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * xint0/wialon-php
+ *
+ * Wialon API client.
+ *
+ * @author Rogelio Jacinto
+ * @copyright 2023 Rogelio Jacinto
+ * @license https://gitlab.com/xint0-open-source/wialon-php/-/blob/main/LICENSE MIT License
+ */
+
+namespace Tests\Unit\Wialon;
+
+use Exception;
+use GuzzleHttp\Psr7\Utils;
+use Http\Message\RequestMatcher\RequestMatcher;
+use Http\Mock\Client;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Tests\TestCase;
+use Xint0\WialonPhp\Wialon;
+
+/**
+ * @covers \Xint0\WialonPhp\Wialon
+ */
+class GetUnitsTest extends TestCase
+{
+    /**
+     * @uses \Xint0\WialonPhp\Factories\RequestFactory
+     */
+    public function test_makes_expected_request(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $loginResponseBody = $this->getFixtureContents('login_response.json');
+        $session_id = json_decode($loginResponseBody, true)['eid'];
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($loginResponseBody) {
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            if (str_contains($requestBody, 'svc=' . urlencode('core/search_items'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($this->getFixtureContents('get_units_response.json')));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            throw new Exception('Unexpected request');
+        });
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+        $sut->getUnits();
+        $requests = $mockClient->getRequests();
+        $this->assertCount(2, $requests);
+        $getUnitsRequest = $requests[1];
+        $expectedBody = 'svc=' . urlencode('core/search_items') .
+            '&params=' . urlencode(json_encode([
+                'spec' => [
+                    'itemsType' => 'avl_unit',
+                    'propName' => 'sys_name',
+                    'propValueMask' => '*',
+                    'sortType' => 'sys_name',
+                    'propType' => '',
+                ],
+                'force' => 1,
+                'flags' => 0x101,
+                'from' => 0,
+                'to' => 0,
+            ])) .
+            '&sid=' . urlencode($session_id);
+        $this->assertSame($expectedBody, (string)$getUnitsRequest->getBody());
+    }
+}
