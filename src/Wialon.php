@@ -117,6 +117,7 @@ class Wialon
 
     public function getUnits()
     {
+        $this->validateSession();
         $params = [
             'spec' => [
                 'itemsType' => 'avl_unit',
