@@ -115,6 +115,24 @@ class Wialon
         return $this->parseGetLocationsResponse($response);
     }
 
+    public function getUnits()
+    {
+        $params = [
+            'spec' => [
+                'itemsType' => 'avl_unit',
+                'propName' => 'sys_name',
+                'propValueMask' => '*',
+                'sortType' => 'sys_name',
+                'propType' => '',
+            ],
+            'force' => 1,
+            'flags' => 0x101,
+            'from' => 0,
+            'to' => 0,
+        ];
+        $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
+    }
+
     /**
      * Returns the HTTP client used to send requests to the Wialon web service.
      *
