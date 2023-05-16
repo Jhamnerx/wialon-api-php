@@ -115,7 +115,15 @@ class Wialon
         return $this->parseGetLocationsResponse($response);
     }
 
-    public function getUnits()
+    /**
+     * Returns list of units.
+     *
+     * @return array
+     *
+     * @throws WialonException When there is no active session; or when request fails;
+     * or when response status is not success; or when response contains error code.
+     */
+    public function getUnits(): array
     {
         $this->validateSession();
         $params = [
