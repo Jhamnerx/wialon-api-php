@@ -132,7 +132,9 @@ class Wialon
             'to' => 0,
         ];
         $response = $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
-        return json_decode((string)$response->getBody(), true);
+        $data = json_decode((string)$response->getBody(), true);
+        $this->validateResponseError($data);
+        return $data;
     }
 
     /**
