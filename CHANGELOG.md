@@ -4,13 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.8...master)
+## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.9...master)
 
-## [0.0.8](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.7...0.0.8) - 2023-05-16
+## [0.0.9](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.8...0.0.9) - 2023-05-16
 
 ### Added
 
 - `getUnits` method in `Wialon` class to return all units.
+
+## [0.0.8](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.7...0.0.8) - 2023-04-05
+
+### Changed
+
+- `RequestFactory` construct accepts `UriInterface` instance.
+- `Wialon@baseUri` can update service configured base URI.
 
 ## [0.0.7](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.6...0.0.7) - 2023-03-29
 
