@@ -31,6 +31,7 @@ test:
         paths:
           - src/**/*
           - tests/**/*
+          - composer.json
   cache:
     key:
       files:
