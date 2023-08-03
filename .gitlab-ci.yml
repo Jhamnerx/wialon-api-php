@@ -1,31 +1,8 @@
 include:
   - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
   - template: Code-Quality.gitlab-ci.yml
-  - local: docker/.gitlab-ci.yml
-
-.vendor_cache: &vendor_cache
-  paths:
-    - vendor/
-
-.do_not_run_for_tags:
-  rules: &do_not_run_for_tags
-    if: $CI_COMMIT_TAG
-    when: never
-
-.changes_in_source_paths:
-  rules: &changes_in_source_paths
-    changes:
-      paths:
-        - src/**/*
-        - tests/**/*
-
-.test_before_script: &test_before_script
-  before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720,51C67305FFC2E5C0
-    - composer install
-.test_script: &test_script
-  script:
-    - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="php${VERSION_SUFFIX}.xml" --coverage-cobertura="coverage${VERSION_SUFFIX}.xml"'
+  - local: docker/php/.gitlab-ci.yml
+  - local: docker/phpstan/.gitlab-ci.yml
 
 code_quality:
   rules:
@@ -34,129 +11,46 @@ code_quality:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
+      when: never
 
-test:7.4:
+test:
   stage: test
+  parallel:
+    matrix:
+      - PHP_VERSION: ['8.0','8.1','8.2']
+  image: ${CI_REGISTRY_IMAGE}/php:${PHP_VERSION}
+  needs:
+    - job: build:php-image
+      optional: true
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - *do_not_run_for_tags
-    - *changes_in_source_paths
-  variables:
-    PHP_VERSION: '7.4'
-    VERSION_SUFFIX: '74'
-    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
-  needs:
-    - job: 'release-image-7.4'
-      optional: true
-  image: $IMAGE
+    - if: $CI_COMMIT_TAG
+      when: never
+    - changes:
+        paths:
+          - src/**/*
+          - tests/**/*
   cache:
-    <<: *vendor_cache
-    key: "PHP${VERSION_SUFFIX}-${CI_COMMIT_REF_SLUG}"
-  <<: *test_before_script
-  <<: *test_script
+    key:
+      files:
+        - composer.json
+      prefix: "PHP${PHP_VERSION}"
+    paths:
+      - vendor/
+  before_script:
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720,51C67305FFC2E5C0
+    - composer install
+  script:
+    - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="junit.xml" --coverage-cobertura="coverage.xml"'
   coverage: /^\s*Lines:\s*\d+.\d+\%/
   artifacts:
     when: always
     paths:
-      - php${VERSION_SUFFIX}.xml
-      - coverage${VERSION_SUFFIX}.xml
+      - junit.xml
+      - coverage.xml
     reports:
-      junit: php${VERSION_SUFFIX}.xml
+      junit: junit.xml
       coverage_report:
         coverage_format: cobertura
-        path: coverage${VERSION_SUFFIX}.xml
-
-test:8.0:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - *do_not_run_for_tags
-    - *changes_in_source_paths
-  variables:
-    PHP_VERSION: '8.0'
-    VERSION_SUFFIX: '80'
-    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
-  needs:
-    - job: release-image-8.0
-      optional: true
-  image: $CI_REGISTRY_IMAGE/wialon-php-test-php:8.0
-  cache:
-    <<: *vendor_cache
-    key: "PHP80-${CI_COMMIT_REF_SLUG}"
-  <<: *test_before_script
-  <<: *test_script
-  coverage: /^\s*Lines:\s*\d+.\d+\%/
-  artifacts:
-    when: always
-    paths:
-      - php80.xml
-      - coverage80.xml
-    reports:
-      junit: php80.xml
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage80.xml
-test:8.1:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - *do_not_run_for_tags
-    - *changes_in_source_paths
-  variables:
-    PHP_VERSION: '8.1'
-    VERSION_SUFFIX: '81'
-    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
-  needs:
-    - job: release-image-8.1
-      optional: true
-  image: $CI_REGISTRY_IMAGE/wialon-php-test-php:8.1
-  cache:
-    <<: *vendor_cache
-    key: "PHP81-${CI_COMMIT_REF_SLUG}"
-  <<: *test_before_script
-  <<: *test_script
-  coverage: /^\s*Lines:\s*\d+.\d+\%/
-  artifacts:
-    when: always
-    paths:
-      - php81.xml
-      - coverage81.xml
-    reports:
-      junit: php81.xml
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage81.xml
-test:8.2:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - *do_not_run_for_tags
-    - *changes_in_source_paths
-  variables:
-    PHP_VERSION: '8.2'
-    VERSION_SUFFIX: '82'
-    IMAGE: '${CI_REGISTRY_IMAGE}/wialon-php-test-php:${PHP_VERSION}'
-  needs:
-    - job: release-image-8.2
-      optional: true
-  image: $CI_REGISTRY_IMAGE/wialon-php-test-php:8.2
-  cache:
-    <<: *vendor_cache
-    key: "PHP82-${CI_COMMIT_REF_SLUG}"
-  <<: *test_before_script
-  <<: *test_script
-  coverage: /^\s*Lines:\s*\d+.\d+\%/
-  artifacts:
-    when: always
-    paths:
-      - php82.xml
-      - coverage82.xml
-    reports:
-      junit: php82.xml
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage82.xml
+        path: coverage.xml

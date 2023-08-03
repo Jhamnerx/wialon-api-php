@@ -1,0 +1,23 @@
+build:php-image:
+  stage: .pre
+  parallel:
+    matrix:
+      - PHP_VERSION: ['8.0','8.1','8.2']
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/php:$PHP_VERSION
+  rules:
+    - changes:
+        paths:
+          - docker/php/**/*
+  image: docker
+  services:
+    - name: docker:dind
+      alias: docker
+  before_script:
+    - echo "${CI_REGISTRY_PASSWORD}" | docker login "${CI_REGISTRY}" -u "${CI_REGISTRY_USER}" --password-stdin
+  script:
+    - docker pull $IMAGE_NAME || true
+    - docker build --cache-from $IMAGE_NAME --build-arg PHP_VERSION=$PHP_VERSION --tag $IMAGE_NAME docker/php/
+    - docker push $IMAGE_NAME
