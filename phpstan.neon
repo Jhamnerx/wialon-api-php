@@ -1,0 +1,11 @@
+parameters:
+    phpVersion: 80000
+    level: 6
+    paths:
+        - src
+        - tests
+    bootstrapFiles:
+        - tools/phpunit
+includes:
+    - /composer/vendor/phpstan/phpstan-phpunit/extension.neon
+    - /composer/vendor/phpstan/phpstan-phpunit/rules.neon
