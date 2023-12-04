@@ -16,7 +16,7 @@ namespace Tests\Concerns;
 
 trait ProvidesServiceErrors
 {
-    public function serviceErrorProvider(): array
+    public static function serviceErrorProvider(): array
     {
         return [
             'Invalid session' => [
@@ -142,7 +142,7 @@ trait ProvidesServiceErrors
         ];
     }
 
-    public function unexpectedHttpCodeProvider(): iterable
+    public static function unexpectedHttpCodeProvider(): iterable
     {
         for ($code = 100; $code <= 600; $code++) {
             if ($code === 200) {
