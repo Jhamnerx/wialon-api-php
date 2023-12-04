@@ -31,6 +31,7 @@ class Wialon
 
     private ?string $sessionId = null;
 
+    /** @var array<string,mixed>|null User data */
     private ?array $user = null;
 
     /**
@@ -74,7 +75,7 @@ class Wialon
      *
      * @param  int  $resource_id
      *
-     * @return array
+     * @return array<int,array<string,mixed>>
      *
      * @throws WialonException When there is no active session.
      * @throws WialonException When request fails.
@@ -96,7 +97,7 @@ class Wialon
      * @param  float  $latitude
      * @param  string  $format
      *
-     * @return array
+     * @return array<int,array<string,mixed>>
      *
      * @throws WialonException When there is no active session; or when request fails;
      * or when response status is not success; or when response contains error code.
@@ -118,7 +119,7 @@ class Wialon
     /**
      * Returns list of units.
      *
-     * @return array
+     * @return array<int,array<string,mixed>>
      *
      * @throws WialonException When there is no active session; or when request fails;
      * or when response status is not success; or when response contains error code.
@@ -201,7 +202,7 @@ class Wialon
      *
      * @param  string  $name
      *
-     * @return array
+     * @return array<int,array<string,mixed>>
      *
      * @throws WialonException When request fails; or when response code is not success;
      * or when response contains error code.
@@ -291,6 +292,11 @@ class Wialon
         }
     }
 
+    /**
+     * @param  ResponseInterface  $response
+     *
+     * @return array<int,array<string,mixed>>
+     */
     private function parseGeofencesByResourceIdResponse(ResponseInterface $response): array
     {
         return $this->validateAndDecodeResponse($response);
@@ -299,7 +305,7 @@ class Wialon
     /**
      * @param  ResponseInterface  $response
      *
-     * @return array
+     * @return array<int,array<string,mixed>>
      *
      * @throws WialonException When response HTTP status code is not success;
      * or when response contains error code.
@@ -344,7 +350,7 @@ class Wialon
     /**
      * @param  ResponseInterface  $response
      *
-     * @return array
+     * @return array<int,array<string,mixed>>
      *
      * @throws WialonException When response HTTP status code is not success;
      * or when response contains error code.
@@ -357,7 +363,7 @@ class Wialon
     /**
      * @param  ResponseInterface  $response
      *
-     * @return array
+     * @return array<int,array<string,mixed>>|array<string,mixed>
      *
      * @throws WialonException When response HTTP status code is not success;
      * or when response body has error code.
@@ -395,7 +401,7 @@ class Wialon
     /**
      * Validates if response data contains error code.
      *
-     * @param  array  $data
+     * @param  array<string,mixed>  $data
      *
      * @return void
      *
