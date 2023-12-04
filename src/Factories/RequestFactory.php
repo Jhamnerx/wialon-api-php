@@ -35,11 +35,11 @@ class RequestFactory
     /**
      * Creates a new request factory
      *
-     * @param string|UriInterface|null $baseUri Service base URI
+     * @param  string|UriInterface|null  $baseUri Service base URI
      *
      * @throws InvalidArgumentException When custom service base URI is not valid.
      */
-    public function __construct($baseUri = null)
+    public function __construct(UriInterface|string $baseUri = null)
     {
         $this->initializeBaseUri($baseUri);
         $this->requestFactory = Psr17FactoryDiscovery::findRequestFactory();
@@ -55,12 +55,12 @@ class RequestFactory
      * If the new value is not valid or `null` (not specified) the service
      * base URI is not updated.
      *
-     * @param UriInterface|string|null $new_value Optional new service base
+     * @param  string|UriInterface|null  $new_value Optional new service base
      * URI value.
      *
      * @return UriInterface The current service base URI.
      */
-    public function baseUri($new_value = null): UriInterface
+    public function baseUri(UriInterface|string $new_value = null): UriInterface
     {
         if (null !== $new_value) {
             $this->setBaseUri($new_value);
@@ -73,6 +73,11 @@ class RequestFactory
         return $this->makeRequest(self::encodeParams($this->getResourceGetZoneDataParams($resource_id, $session_id)));
     }
 
+    /**
+     * @param  array<string,mixed>  $params
+     *
+     * @return RequestInterface
+     */
     public function makeGisGeocodeRequest(array $params): RequestInterface
     {
         return $this->makeRequest(self::encodeParams($params), self::PATH_GIS_GEOCODE);
@@ -88,11 +93,22 @@ class RequestFactory
         return $this->makeRequest(self::encodeParams($this->getLogoutRequestParams($session_id)));
     }
 
+    /**
+     * @param  array<string,mixed>  $params
+     * @param  string  $session_id
+     *
+     * @return RequestInterface
+     */
     public function makeSearchItemsRequest(array $params, string $session_id): RequestInterface
     {
         return $this->makeRequest(self::encodeParams($this->getSearchItemsRequestParams($params, $session_id)));
     }
 
+    /**
+     * @param  array<string,mixed>  $params
+     *
+     * @return string
+     */
     private static function encodeParams(array $params): string
     {
         return join(
@@ -105,7 +121,7 @@ class RequestFactory
         );
     }
 
-    private function initializeBaseUri($uri): void
+    private function initializeBaseUri(UriInterface|string|null $uri): void
     {
         if ($uri instanceof UriInterface) {
             $baseUri = $uri;
@@ -137,7 +153,7 @@ class RequestFactory
             ->withBody($body);
     }
 
-    private function setBaseUri($newBaseUri): void
+    private function setBaseUri(UriInterface|string $newBaseUri): void
     {
         if ($newBaseUri instanceof UriInterface) {
             $baseUri = $newBaseUri;
@@ -145,7 +161,7 @@ class RequestFactory
             $uriFactory = Psr17FactoryDiscovery::findUriFactory();
             try {
                 $baseUri = $uriFactory->createUri($newBaseUri);
-            } catch (Throwable $exception) {
+            } catch (Throwable) {
                 return;
             }
         }
@@ -159,6 +175,11 @@ class RequestFactory
         return ('' !== $uri->getScheme()) && ('' !== $uri->getHost());
     }
 
+    /**
+     * @param  string  $token
+     *
+     * @return array{svc:string,params:string}
+     */
     private function getLoginRequestParams(string $token): array
     {
         return [
@@ -167,6 +188,11 @@ class RequestFactory
         ];
     }
 
+    /**
+     * @param  string  $session_id
+     *
+     * @return array{svc:string,params:string,sid:string}
+     */
     private function getLogoutRequestParams(string $session_id): array
     {
         return [
@@ -176,6 +202,12 @@ class RequestFactory
         ];
     }
 
+    /**
+     * @param  int  $resource_id
+     * @param  string  $session_id
+     *
+     * @return array{svc:string,params:string,sid:string}
+     */
     private function getResourceGetZoneDataParams(int $resource_id, string $session_id): array
     {
         return [
@@ -188,6 +220,12 @@ class RequestFactory
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $params
+     * @param  string  $session_id
+     *
+     * @return array{svc:string,params:string,sid:string}
+     */
     private function getSearchItemsRequestParams(array $params, string $session_id): array
     {
         return [

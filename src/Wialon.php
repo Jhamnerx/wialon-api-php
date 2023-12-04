@@ -37,7 +37,7 @@ class Wialon
     /**
      * Creates a new instance of the Wialon service.
      *
-     * @param  UriInterface|string|null  $baseUri  Optional custom service base
+     * @param  string|UriInterface|null  $baseUri  Optional custom service base
      * URI. If not specified the service base URI is
      * `https://hst-api.wialon.com`.
      * @param  ClientInterface|null  $client  Optional PSR-7 HTTP client
@@ -46,7 +46,7 @@ class Wialon
      *
      * @throws InvalidArgumentException When `$baseUri` is not valid.
      */
-    public function __construct($baseUri = null, ?ClientInterface $client = null)
+    public function __construct(UriInterface|string $baseUri = null, ?ClientInterface $client = null)
     {
         $this->initializeHttpClient($client);
         $this->initializeRequestFactory($baseUri);
@@ -61,11 +61,11 @@ class Wialon
      * If the `$new_uri` value is not valid or is `null` (not specified) the
      * service base URI is not updated.
      *
-     * @param UriInterface|string|null $new_uri The new service base URI value.
+     * @param  string|UriInterface|null  $new_uri The new service base URI value.
      *
      * @return UriInterface
      */
-    public function baseUri($new_uri = null): UriInterface
+    public function baseUri(UriInterface|string $new_uri = null): UriInterface
     {
         return $this->requestFactory->baseUri($new_uri);
     }
@@ -267,13 +267,13 @@ class Wialon
     }
 
     /**
-     * @param  UriInterface|string|null  $baseUri
+     * @param  string|UriInterface|null  $baseUri
      *
      * @return void
      *
      * @throws InvalidArgumentException When `$baseUri` is not valid.
      */
-    private function initializeRequestFactory($baseUri = null): void
+    private function initializeRequestFactory(UriInterface|string $baseUri = null): void
     {
         $this->requestFactory = new RequestFactory($baseUri);
     }
