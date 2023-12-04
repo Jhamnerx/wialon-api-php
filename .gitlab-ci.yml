@@ -20,7 +20,7 @@ test:
   stage: test
   parallel:
     matrix:
-      - PHP_VERSION: ['8.0','8.1','8.2']
+      - PHP_VERSION: ['8.1','8.2','8.3','8.4']
   image: ${CI_REGISTRY_IMAGE}/php:${PHP_VERSION}
   needs:
     - job: build:php-image
