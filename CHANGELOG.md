@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.1.0...master)
 
+### Changed
+
+- Drop support for PHP 8.0.
+- Include PHP 8.3 in CI pipeline.
+- Upgrade `psr/http-message` to version 2.0.
+- Upgrade PHPUnit to version 10.5.
+
 ## [0.1.0](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.0.9...0.1.0) - 2023-08-03
 
 ### Changed
