@@ -97,7 +97,7 @@ class Wialon
      * @param  float  $latitude
      * @param  string  $format
      *
-     * @return array<int,array<string,mixed>>
+     * @return array<int,string>
      *
      * @throws WialonException When there is no active session; or when request fails;
      * or when response status is not success; or when response contains error code.
@@ -305,7 +305,7 @@ class Wialon
     /**
      * @param  ResponseInterface  $response
      *
-     * @return array<int,array<string,mixed>>
+     * @return array<int,string|array<string,mixed>>
      *
      * @throws WialonException When response HTTP status code is not success;
      * or when response contains error code.
@@ -363,7 +363,7 @@ class Wialon
     /**
      * @param  ResponseInterface  $response
      *
-     * @return array<int,array<string,mixed>>|array<string,mixed>
+     * @return array<int,string|array<string,mixed>>|array<string,mixed>
      *
      * @throws WialonException When response HTTP status code is not success;
      * or when response body has error code.
