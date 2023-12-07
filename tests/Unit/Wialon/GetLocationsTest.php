@@ -129,7 +129,7 @@ class GetLocationsTest extends TestCase
         $token = 'test_token';
         $mockClient = new Client();
         $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
-        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($responseContents) {
+        $mockClient->on($requestMatcher, function (RequestInterface $request) {
             $loginResponseBody = $this->getFixtureContents('login_response.json');
             $requestBody = (string)$request->getBody();
             if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
