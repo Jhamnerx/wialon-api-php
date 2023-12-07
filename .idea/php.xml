@@ -281,7 +281,7 @@
   <component name="PhpStanOptionsConfiguration">
     <option name="autoload" value="$PROJECT_DIR$/vendor/autoload.php" />
     <option name="config" value="$PROJECT_DIR$/phpstan.neon" />
-    <option name="level" value="6" />
+    <option name="level" value="5" />
     <option name="transferred" value="true" />
   </component>
   <component name="PhpUnit">
