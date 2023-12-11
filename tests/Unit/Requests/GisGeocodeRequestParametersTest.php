@@ -14,13 +14,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Requests;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Xint0\WialonPhp\Requests\AddressFormat;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Xint0\WialonPhp\Requests\GisGeocodeRequestParameters
- */
+#[CoversClass(GisGeocodeRequestParameters::class)]
+#[UsesClass(AddressFormat::class)]
 class GisGeocodeRequestParametersTest extends TestCase
 {
     public function test_new_instance_has_expected_properties(): void

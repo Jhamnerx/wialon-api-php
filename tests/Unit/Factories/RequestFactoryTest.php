@@ -13,12 +13,16 @@
 namespace Tests\Unit\Factories;
 
 use Http\Discovery\Psr17FactoryDiscovery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Xint0\WialonPhp\Factories\RequestFactory;
 use Tests\TestCase;
 use Xint0\WialonPhp\Requests\AddressFormat;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 
-/** @covers \Xint0\WialonPhp\Factories\RequestFactory */
+#[CoversClass(RequestFactory::class)]
+#[UsesClass(AddressFormat::class)]
+#[UsesClass(GisGeocodeRequestParameters::class)]
 class RequestFactoryTest extends TestCase
 {
     public function test_can_create_instance_without_base_uri(): void
@@ -162,7 +166,7 @@ class RequestFactoryTest extends TestCase
 
     public function test_make_gis_geocode_request_returns_request_interface_with_expected_uri_path(): void
     {
-        $params = new GisGeocodeRequestParameters(-111.004287, 30.6141861, new AddressFormat( '321'), 1234);
+        $params = new GisGeocodeRequestParameters(-111.004287, 30.6141861, new AddressFormat('321'), 1234);
         $expected = 'gis_geocode';
         $sut = new RequestFactory();
 

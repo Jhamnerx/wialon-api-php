@@ -21,24 +21,29 @@ use Http\Client\Exception\RequestException;
 use Http\Client\Exception\TransferException;
 use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
 use Throwable;
+use Xint0\WialonPhp\Factories\RequestFactory;
+use Xint0\WialonPhp\Requests\AddressFormat;
+use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 
-/**
- * @covers \Xint0\WialonPhp\Wialon
- */
+#[CoversClass(Wialon::class)]
+#[UsesClass(RequestFactory::class)]
+#[UsesClass(AddressFormat::class)]
+#[UsesClass(GisGeocodeRequestParameters::class)]
+#[UsesClass(WialonException::class)]
 class GetLocationsTest extends TestCase
 {
     use ProvidesServiceErrors;
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_makes_expected_request(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -68,10 +73,6 @@ class GetLocationsTest extends TestCase
         $sut->getLocations(-111.004287, 30.6141861, '32100');
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_wialon_exception_when_session_id_is_null(): void
     {
         $mockClient = new Client();
@@ -84,9 +85,6 @@ class GetLocationsTest extends TestCase
         $sut->getLocations(-111.004287, 30.6141861, '32100');
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_returns_expected_value_on_success(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -118,11 +116,7 @@ class GetLocationsTest extends TestCase
         $this->assertSame($expected, $actual);
     }
 
-    /**
-     * @dataProvider serviceErrorProvider
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
+    #[DataProvider('serviceErrorProvider')]
     public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -158,10 +152,6 @@ class GetLocationsTest extends TestCase
         $sut->getLocations(-111.004287, 30.6141861, '32100');
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_transfer_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -200,10 +190,6 @@ class GetLocationsTest extends TestCase
         }
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_request_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -241,10 +227,6 @@ class GetLocationsTest extends TestCase
         }
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_network_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -282,11 +264,7 @@ class GetLocationsTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider unexpectedHttpCodeProvider
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
+    #[DataProvider('unexpectedHttpCodeProvider')]
     public function test_throws_wialon_exception_when_http_status_is_not_success_code(int $code, string $expected_message, int $expected_exception_code): void
     {
         $baseUri = 'https://track.agilogistics.net';
