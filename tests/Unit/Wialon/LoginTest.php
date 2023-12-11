@@ -19,24 +19,25 @@ use Http\Client\Exception\RequestException;
 use Http\Client\Exception\TransferException;
 use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Throwable;
+use Xint0\WialonPhp\Factories\RequestFactory;
 use Xint0\WialonPhp\Wialon;
 use Tests\TestCase;
 use Xint0\WialonPhp\WialonException;
 
-/**
- * @covers \Xint0\WialonPhp\Wialon
- */
+#[CoversClass(Wialon::class)]
+#[UsesClass(RequestFactory::class)]
+#[UsesClass(WialonException::class)]
 class LoginTest extends TestCase
 {
     use ProvidesServiceErrors;
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_makes_expected_request(): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -62,9 +63,6 @@ class LoginTest extends TestCase
         $this->assertCount(1, $mockClient->getRequests());
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_sets_session_id_on_success(): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -87,11 +85,7 @@ class LoginTest extends TestCase
         $this->assertSame($expectedSessionId, $sut->sessionId());
     }
 
-    /**
-     * @dataProvider serviceErrorProvider
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
+    #[DataProvider('serviceErrorProvider')]
     public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $baseUri = 'https://track.agilogistics.net/';
@@ -116,10 +110,6 @@ class LoginTest extends TestCase
         $sut->login($token);
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_transfer_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -140,10 +130,6 @@ class LoginTest extends TestCase
         }
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_request_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -167,10 +153,6 @@ class LoginTest extends TestCase
         }
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_network_exception_is_thrown(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -194,11 +176,7 @@ class LoginTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider unexpectedHttpCodeProvider
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
+    #[DataProvider('unexpectedHttpCodeProvider')]
     public function test_throws_wialon_exception_when_http_status_is_not_success_code(int $code, string $expected_message, int $expected_exception_code): void
     {
         $baseUri = 'https://track.agilogistics.net';

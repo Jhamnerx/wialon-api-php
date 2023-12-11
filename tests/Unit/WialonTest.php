@@ -18,12 +18,18 @@ use Http\Discovery\ClassDiscovery;
 use Http\Discovery\Strategy\MockClientStrategy;
 use Http\Mock\Client;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\UriInterface;
+use Xint0\WialonPhp\Factories\HttpClientFactory;
+use Xint0\WialonPhp\Factories\RequestFactory;
 use Xint0\WialonPhp\Wialon;
 use Tests\TestCase;
 
-/** @covers \Xint0\WialonPhp\Wialon */
+#[CoversClass(Wialon::class)]
+#[UsesClass(HttpClientFactory::class)]
+#[UsesClass(RequestFactory::class)]
 class WialonTest extends TestCase
 {
     protected function setUp(): void
@@ -32,20 +38,12 @@ class WialonTest extends TestCase
         ClassDiscovery::prependStrategy(MockClientStrategy::class);
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_create_instance(): void
     {
         $sut = new Wialon();
         Assert::assertNotNull($sut);
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_creates_default_http_client_when_not_specified(): void
     {
         $sut = new Wialon();
@@ -53,9 +51,6 @@ class WialonTest extends TestCase
         Assert::assertInstanceOf(ClientInterface::class, $actual);
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_uses_http_client_when_specified(): void
     {
         $httpClient = new Client();
@@ -63,10 +58,6 @@ class WialonTest extends TestCase
         $this->assertSame($httpClient, $sut->httpClient());
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_base_uri_returns_default_value_when_not_specified(): void
     {
         $sut = new Wialon();
@@ -75,10 +66,6 @@ class WialonTest extends TestCase
         $this->assertSame('hst-api.wialon.com', $sut->baseUri()->getHost());
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\HttpClientFactory
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_base_uri_changes_the_base_uri_value(): void
     {
         $sut = new Wialon();

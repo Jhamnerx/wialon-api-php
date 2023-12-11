@@ -17,11 +17,12 @@ namespace Tests\Unit\Factories;
 use Http\Discovery\ClassDiscovery;
 use Http\Discovery\Strategy\MockClientStrategy;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Client\ClientInterface;
 use Xint0\WialonPhp\Factories\HttpClientFactory;
 use PHPUnit\Framework\TestCase;
 
-/** @covers \Xint0\WialonPhp\Factories\HttpClientFactory */
+#[CoversClass(HttpClientFactory::class)]
 class HttpClientFactoryTest extends TestCase
 {
     protected function setUp(): void

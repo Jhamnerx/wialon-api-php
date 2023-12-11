@@ -19,24 +19,25 @@ use Http\Client\Exception\RequestException;
 use Http\Client\Exception\TransferException;
 use Http\Message\RequestMatcher\RequestMatcher;
 use Http\Mock\Client;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
 use Throwable;
+use Xint0\WialonPhp\Factories\RequestFactory;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 
-/**
- * @covers \Xint0\WialonPhp\Wialon
- */
+#[CoversClass(Wialon::class)]
+#[UsesClass(RequestFactory::class)]
+#[UsesClass(WialonException::class)]
 class GetUnitsTest extends TestCase
 {
     use ProvidesServiceErrors;
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_makes_expected_request(): void
     {
         $baseUri = 'https://track.agilogistics.net';
@@ -88,10 +89,6 @@ class GetUnitsTest extends TestCase
         $this->assertSame($expectedBody, (string)$getUnitsRequest->getBody());
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_wialon_exception_when_session_id_is_null(): void
     {
         $mockClient = new Client();
@@ -106,9 +103,6 @@ class GetUnitsTest extends TestCase
         $sut->getUnits();
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     */
     public function test_returns_expected_value_on_success(): void
     {
         $mockClient = new Client();
@@ -144,11 +138,7 @@ class GetUnitsTest extends TestCase
         $this->assertSame($expected, $actual);
     }
 
-    /**
-     * @dataProvider serviceErrorProvider
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
+    #[DataProvider('serviceErrorProvider')]
     public function test_throws_wialon_exception_on_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $mockClient = new Client();
@@ -184,10 +174,6 @@ class GetUnitsTest extends TestCase
         $sut->getUnits();
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_transfer_exception_is_thrown(): void
     {
         $mockClient = new Client();
@@ -224,10 +210,6 @@ class GetUnitsTest extends TestCase
         }
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_request_exception_is_thrown(): void
     {
         $mockClient = new Client();
@@ -264,10 +246,6 @@ class GetUnitsTest extends TestCase
         }
     }
 
-    /**
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
     public function test_throws_expected_wialon_exception_when_network_exception_is_thrown(): void
     {
         $mockClient = new Client();
@@ -304,11 +282,7 @@ class GetUnitsTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider unexpectedHttpCodeProvider
-     * @uses \Xint0\WialonPhp\Factories\RequestFactory
-     * @uses \Xint0\WialonPhp\WialonException
-     */
+    #[DataProvider('unexpectedHttpCodeProvider')]
     public function test_throws_wialon_exception_when_http_status_code_is_not_success(int $http_status, string $expected_message, int $expected_code): void
     {
         $mockClient = new Client();

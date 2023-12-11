@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Http\Client\Exception\TransferException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\ProvidesServiceErrors;
 use Xint0\WialonPhp\WialonException;
 use Tests\TestCase;
 
-/**
- * @covers \Xint0\WialonPhp\WialonException
- */
+#[CoversClass(WialonException::class)]
 class WialonExceptionTest extends TestCase
 {
     use ProvidesServiceErrors;
@@ -44,27 +44,21 @@ class WialonExceptionTest extends TestCase
         $this->assertNull($actual->getPrevious());
     }
 
-    /**
-     * @dataProvider serviceErrorProvider
-     */
+    #[DataProvider('serviceErrorProvider')]
     public function test_service_error_returns_wialon_exception_instance_with_expected_message(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $actual = WialonException::serviceError($expectedCode);
         $this->assertSame($expectedMessage, $actual->getMessage());
     }
 
-    /**
-     * @dataProvider serviceErrorProvider
-     */
+    #[DataProvider('serviceErrorProvider')]
     public function test_service_error_returns_wialon_exception_instance_with_expected_code(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $actual = WialonException::serviceError($expectedCode);
         $this->assertSame($expectedCode, $actual->getCode());
     }
 
-    /**
-     * @dataProvider serviceErrorProvider
-     */
+    #[DataProvider('serviceErrorProvider')]
     public function test_service_error_returns_wialon_exception_instance_with_null_previous_exception(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $actual = WialonException::serviceError($expectedCode);
