@@ -41,7 +41,7 @@ test:
     paths:
       - vendor/
   before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720,51C67305FFC2E5C0
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,31C7E470E2138192,CF1A108D0E7AE720,51C67305FFC2E5C0,5E6DDE998AB73B8E
     - composer install
   script:
     - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="junit.xml" --coverage-cobertura="coverage.xml"'
