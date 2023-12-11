@@ -16,11 +16,13 @@ namespace Xint0\WialonPhp\Factories;
 
 use Http\Discovery\Psr17FactoryDiscovery;
 use InvalidArgumentException;
+use JsonException;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UriInterface;
 use Throwable;
+use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 
 class RequestFactory
 {
@@ -68,26 +70,36 @@ class RequestFactory
         return $this->baseUri;
     }
 
+    /**
+     * @throws JsonException
+     */
     public function makeGeofencesByResourceIdRequest(int $resource_id, string $session_id): RequestInterface
     {
         return $this->makeRequest(self::encodeParams($this->getResourceGetZoneDataParams($resource_id, $session_id)));
     }
 
     /**
-     * @param  array<string,mixed>  $params
+     * @param  GisGeocodeRequestParameters  $params
      *
      * @return RequestInterface
+     * @throws JsonException
      */
-    public function makeGisGeocodeRequest(array $params): RequestInterface
+    public function makeGisGeocodeRequest(GisGeocodeRequestParameters $params): RequestInterface
     {
-        return $this->makeRequest(self::encodeParams($params), self::PATH_GIS_GEOCODE);
+        return $this->makeRequest($params->urlEncode(), self::PATH_GIS_GEOCODE);
     }
 
+    /**
+     * @throws JsonException
+     */
     public function makeLoginRequest(string $token): RequestInterface
     {
         return $this->makeRequest(self::encodeParams($this->getLoginRequestParams($token)));
     }
 
+    /**
+     * @throws JsonException
+     */
     public function makeLogoutRequest(string $session_id): RequestInterface
     {
         return $this->makeRequest(self::encodeParams($this->getLogoutRequestParams($session_id)));
@@ -98,6 +110,7 @@ class RequestFactory
      * @param  string  $session_id
      *
      * @return RequestInterface
+     * @throws JsonException
      */
     public function makeSearchItemsRequest(array $params, string $session_id): RequestInterface
     {
@@ -105,16 +118,17 @@ class RequestFactory
     }
 
     /**
-     * @param  array<string,mixed>  $params
+     * @param  array<string,bool|float|int|string|null|\JsonSerializable|array>  $params
      *
      * @return string
+     * @throws JsonException
      */
     private static function encodeParams(array $params): string
     {
         return join(
             '&',
             array_map(
-                fn ($k, $v) => $k . '=' . urlencode(is_object($v) || is_array($v) ? json_encode($v) : strval($v)),
+                fn ($k, $v) => $k . '=' . urlencode(is_object($v) || is_array($v) ? json_encode($v, JSON_THROW_ON_ERROR) : strval($v)),
                 array_keys($params),
                 array_values($params)
             )
@@ -179,12 +193,13 @@ class RequestFactory
      * @param  string  $token
      *
      * @return array{svc:string,params:string}
+     * @throws JsonException
      */
     private function getLoginRequestParams(string $token): array
     {
         return [
             'svc' => 'token/login',
-            'params' => json_encode(['token' => urlencode($token)]),
+            'params' => json_encode(['token' => urlencode($token)], JSON_THROW_ON_ERROR),
         ];
     }
 
@@ -207,6 +222,7 @@ class RequestFactory
      * @param  string  $session_id
      *
      * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
      */
     private function getResourceGetZoneDataParams(int $resource_id, string $session_id): array
     {
@@ -215,7 +231,7 @@ class RequestFactory
             'params' => json_encode([
                 'itemId' => $resource_id,
                 'flags' => 0x10,
-            ]),
+            ], JSON_THROW_ON_ERROR),
             'sid' => $session_id,
         ];
     }
@@ -225,12 +241,13 @@ class RequestFactory
      * @param  string  $session_id
      *
      * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
      */
     private function getSearchItemsRequestParams(array $params, string $session_id): array
     {
         return [
             'svc' => 'core/search_items',
-            'params' => json_encode($params),
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
             'sid' => $session_id,
         ];
     }

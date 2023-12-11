@@ -15,6 +15,8 @@ namespace Tests\Unit\Factories;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Xint0\WialonPhp\Factories\RequestFactory;
 use Tests\TestCase;
+use Xint0\WialonPhp\Requests\AddressFormat;
+use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 
 /** @covers \Xint0\WialonPhp\Factories\RequestFactory */
 class RequestFactoryTest extends TestCase
@@ -160,16 +162,7 @@ class RequestFactoryTest extends TestCase
 
     public function test_make_gis_geocode_request_returns_request_interface_with_expected_uri_path(): void
     {
-        $params = [
-            'coords' => [
-                [
-                    'lat' => 30.6141861,
-                    'lon' => -111.004287,
-                ],
-            ],
-            'flags' => 876609536,
-            'uid' => 1234,
-        ];
+        $params = new GisGeocodeRequestParameters(-111.004287, 30.6141861, new AddressFormat( '321'), 1234);
         $expected = 'gis_geocode';
         $sut = new RequestFactory();
 
@@ -179,17 +172,8 @@ class RequestFactoryTest extends TestCase
 
     public function test_make_gis_geocode_request_returns_request_interface_with_expected_body(): void
     {
-        $params = [
-            'coords' => [
-                [
-                    'lat' => 30.6141861,
-                    'lon' => -111.004287,
-                ],
-            ],
-            'flags' => 876609536,
-            'uid' => 1234,
-        ];
-        $expected = 'coords=' . urlencode('[{"lat":30.6141861,"lon":-111.004287}]') . '&flags=876609536&uid=1234';
+        $params = new GisGeocodeRequestParameters(-111.004287, 30.6141861, new AddressFormat('321'), 1234);
+        $expected = 'coords=' . urlencode('[{"lon":-111.004287,"lat":30.6141861}]') . '&flags=876609536&uid=1234';
         $sut = new RequestFactory();
 
         $actual = $sut->makeGisGeocodeRequest($params);

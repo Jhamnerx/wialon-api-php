@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Xint0\WialonPhp;
 
 use InvalidArgumentException;
+use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -22,6 +23,8 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 use Xint0\WialonPhp\Factories\HttpClientFactory;
 use Xint0\WialonPhp\Factories\RequestFactory;
+use Xint0\WialonPhp\Requests\AddressFormat;
+use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 
 class Wialon
 {
@@ -81,6 +84,7 @@ class Wialon
      * @throws WialonException When request fails.
      * @throws WialonException When response status is not success.
      * @throws WialonException When response contains service error code.
+     * @throws JsonException
      */
     public function geofencesByResourceId(int $resource_id): array
     {
@@ -101,17 +105,12 @@ class Wialon
      *
      * @throws WialonException When there is no active session; or when request fails;
      * or when response status is not success; or when response contains error code.
+     * @throws JsonException
      */
     public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
     {
         $this->validateSession();
-        $params = [
-            'coords' => [
-                ['lon' => $longitude, 'lat' => $latitude],
-            ],
-            'flags' => $this->getFlagsFromGetLocationsFormatString($format),
-            'uid' => $this->user['id'],
-        ];
+        $params = new GisGeocodeRequestParameters($longitude, $latitude, new AddressFormat($format), $this->user['id']);
         $response = $this->sendRequest($this->requestFactory->makeGisGeocodeRequest($params));
         return $this->parseGetLocationsResponse($response);
     }
@@ -123,6 +122,7 @@ class Wialon
      *
      * @throws WialonException When there is no active session; or when request fails;
      * or when response status is not success; or when response contains error code.
+     * @throws JsonException
      */
     public function getUnits(): array
     {
@@ -164,6 +164,7 @@ class Wialon
      *
      * @throws WialonException When request fails; or when response status is not success;
      * or when response contains error code.
+     * @throws JsonException
      */
     public function login(string $token): bool
     {
@@ -179,6 +180,7 @@ class Wialon
      *
      * @throws WialonException When there is no active session; or when request fails;
      * or when response status is not success; or when response contains error code.
+     * @throws JsonException
      */
     public function logout(): void
     {
@@ -206,6 +208,7 @@ class Wialon
      *
      * @throws WialonException When request fails; or when response code is not success;
      * or when response contains error code.
+     * @throws JsonException
      */
     public function unitByName(string $name): array
     {
@@ -242,17 +245,6 @@ class Wialon
         } catch (ClientExceptionInterface $exception) {
             throw WialonException::fromClientExceptionInterface($exception);
         }
-    }
-
-    private function getFlagsFromGetLocationsFormatString(string $format): int
-    {
-        $normalizedFormat = substr($format . '00000', 0, 5);
-        $f = 0;
-        for ($i = 0; $i < 5; $i++) {
-            $f <<= 3;
-            $f += intval(substr($normalizedFormat, $i, 1));
-        }
-        return $f << 16;
     }
 
     private function initializeHttpClient(?ClientInterface $client = null): void
