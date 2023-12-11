@@ -158,7 +158,7 @@ trait ProvidesServiceErrors
                 $exceptionMessage = "Server error code: $code.";
                 $expectedCode = 20000 + $code;
             }
-            yield [$code, $exceptionMessage, $expectedCode];
+            yield "Code $code" => [$code, $exceptionMessage, $expectedCode];
         }
     }
 }
