@@ -21,7 +21,7 @@ class GisGeocodeRequestParameters
     public function __construct(
         public float $longitude,
         public float $latitude,
-        public readonly AddressFormat $formatFlags,
+        public readonly AddressFormat $addressFormat,
         public int $user_id,
     ) {
     }
@@ -35,7 +35,7 @@ class GisGeocodeRequestParameters
             'coords=' . urlencode(
                 json_encode([['lon' => $this->longitude, 'lat' => $this->latitude]], JSON_THROW_ON_ERROR)
             ),
-            'flags=' . urlencode(strval($this->formatFlags->intValue)),
+            'flags=' . urlencode(strval($this->addressFormat->intValue)),
             'uid=' . urlencode(strval($this->user_id)),
         ]);
     }

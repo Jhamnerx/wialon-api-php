@@ -30,7 +30,7 @@ class GisGeocodeRequestParametersTest extends TestCase
         $expected_longitude = -111.004287;
         $expected_user_id = 1234;
         $sut = new GisGeocodeRequestParameters($expected_longitude, $expected_latitude, $expected_address_format, $expected_user_id);
-        $this->assertSame($expected_address_format, $sut->formatFlags);
+        $this->assertSame($expected_address_format, $sut->addressFormat);
         $this->assertSame($expected_latitude, $sut->latitude);
         $this->assertSame($expected_longitude, $sut->longitude);
         $this->assertSame($expected_user_id, $sut->user_id);
