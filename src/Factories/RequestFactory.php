@@ -23,6 +23,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UriInterface;
 use Throwable;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
+use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
 
 class RequestFactory
 {
@@ -87,6 +88,11 @@ class RequestFactory
     public function makeGisGeocodeRequest(GisGeocodeRequestParameters $params): RequestInterface
     {
         return $this->makeRequest($params->urlEncode(), self::PATH_GIS_GEOCODE);
+    }
+
+    public function makeGisIntelligentSearchRequest(GisIntelligentSearchParameters $params): RequestInterface
+    {
+        return $this->makeRequest($params->urlEncode(), 'gis_searchintelli');
     }
 
     /**
