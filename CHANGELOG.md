@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Add `GisIntelligentSearchParameters` class.
+- Add `AddressFormat` class.
+- Add `GisGeocodeRequestParameters` class.
+- Upgrade PHPCS and PHPCBF to 3.8.0.
+- Replace PHPUnit annotations with attributes.
 - Drop support for PHP 8.0.
 - Include PHP 8.3 in CI pipeline.
 - Upgrade `psr/http-message` to version 2.0.
