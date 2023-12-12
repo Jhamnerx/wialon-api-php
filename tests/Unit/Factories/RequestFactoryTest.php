@@ -19,10 +19,12 @@ use Xint0\WialonPhp\Factories\RequestFactory;
 use Tests\TestCase;
 use Xint0\WialonPhp\Requests\AddressFormat;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
+use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
 
 #[CoversClass(RequestFactory::class)]
 #[UsesClass(AddressFormat::class)]
 #[UsesClass(GisGeocodeRequestParameters::class)]
+#[UsesClass(GisIntelligentSearchParameters::class)]
 class RequestFactoryTest extends TestCase
 {
     public function test_can_create_instance_without_base_uri(): void
@@ -295,5 +297,27 @@ class RequestFactoryTest extends TestCase
         $original = $sut->baseUri();
         $actual = $sut->baseUri('scheme://host.com:test/');
         $this->assertSame($original, $actual);
+    }
+
+    public function test_make_gis_intelligent_search_request_returns_request_interface_with_expected_uri_path(): void
+    {
+        $params = new GisIntelligentSearchParameters('Campos Elíseos 9050, Campos Elíseos, Juárez, Chihuahua 32476, México', 1234);
+        $expected_path = 'gis_searchintelli';
+
+        $sut = new RequestFactory();
+        $request = $sut->makeGisIntelligentSearchRequest($params);
+
+        $this->assertSame($expected_path, $request->getUri()->getPath());
+    }
+
+    public function test_make_gis_intelligent_search_request_returns_request_interface_with_expected_body(): void
+    {
+        $params = new GisIntelligentSearchParameters('Campos Elíseos 9050, Campos Elíseos, Juárez, Chihuahua 32476, México', 1234);
+        $expected_body = 'phrase=' . urlencode('Campos Elíseos 9050, Campos Elíseos, Juárez, Chihuahua 32476, México') . '&count=10&uid=1234';
+
+        $sut = new RequestFactory();
+        $request = $sut->makeGisIntelligentSearchRequest($params);
+
+        $this->assertSame($expected_body, $request->getBody()->getContents());
     }
 }
