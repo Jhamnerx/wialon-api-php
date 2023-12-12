@@ -1,0 +1,6 @@
+<component name="CopyrightManager">
+  <copyright>
+    <option name="notice" value="xint0/wialon-php&#10;&#10;Wialon API client&#10;&#10;Copyright (c) &amp;#36;originalComment.match(&quot;Copyright \(c\) (\d+)&quot;, 1, &quot;-&quot;, &quot;&amp;#36;today.year&quot;)&amp;#36;today.year. Rogelio Jacinto" />
+    <option name="myName" value="Wialon API client" />
+  </copyright>
+</component>
