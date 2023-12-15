@@ -11,6 +11,8 @@ build:php-image:
     - changes:
         paths:
           - docker/php/**/*
+          - docker/php/*
+          - docker/.gitlab-ci.yml
   image: docker
   services:
     - name: docker:dind
