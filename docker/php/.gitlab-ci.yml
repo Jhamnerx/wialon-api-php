@@ -13,9 +13,9 @@ build:php-image:
           - docker/php/**/*
           - docker/php/*
           - docker/.gitlab-ci.yml
-  image: docker
+  image: docker:24.0.6
   services:
-    - name: docker:dind
+    - name: docker:24.0.6-dind
       alias: docker
   before_script:
     - echo "${CI_REGISTRY_PASSWORD}" | docker login "${CI_REGISTRY}" -u "${CI_REGISTRY_USER}" --password-stdin
