@@ -16,6 +16,16 @@ use JsonException;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
 
+/**
+ * The response of the GIS intelligent search request.
+ *
+ * When request is successful {@see GisIntelligentSearchResponse::isSuccess()} returns `true` and
+ * {@see GisIntelligentSearchResponse::data()} returns a read-only list of GIS intelligent search result items.
+ *
+ * When request fails {@see GisIntelligentSearchResponse::isSuccess()} returns `false`. If the request resulted in a
+ * service error then {@see GisIntelligentSearchResponse::serviceError()} returns the error code. If the request failed
+ * due to an exception then {@see GisIntelligentSearchResponse::source()} returns the exception.
+ */
 class GisIntelligentSearchResponse
 {
     /**
@@ -54,7 +64,7 @@ class GisIntelligentSearchResponse
 
         $this->service_error = $this->serviceErrorFromDecodedResponse($decoded_response_body);
         $this->data = null === $this->service_error ? $this->parseDecodedResponse($decoded_response_body) : null;
-        $this->is_success = $this->http_code === 200 && $this->service_error === null && $this->data !== null;
+        $this->is_success = $this->service_error === null && $this->data !== null;
     }
 
     /**
