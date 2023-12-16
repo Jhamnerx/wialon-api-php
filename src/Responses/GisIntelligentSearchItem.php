@@ -12,47 +12,72 @@ declare(strict_types=1);
 
 namespace Xint0\WialonPhp\Responses;
 
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class GisIntelligentSearchItem
 {
-    private static ?OptionsResolver $resolver = null;
-    private function __construct(
-        public readonly float $latitude,
-        public readonly float $longitude,
-        public readonly string $house,
-        public readonly string $street,
-        public readonly string $city,
-        public readonly string $region,
-        public readonly string $country,
-        public readonly string $formattedPath,
-        public readonly string $map,
-        public readonly ?float $probability = null,
-    ) {
+    public readonly string $city;
+    public readonly string $country;
+    public readonly string $formatted_path;
+    public readonly string $house;
+    public readonly float $latitude;
+    public readonly float $longitude;
+    public readonly string $map;
+    public readonly ?float $probability;
+    public readonly string $region;
+    public readonly string $street;
+
+    /** @var OptionsResolver[] $resolvers */
+    private static array $resolvers = [];
+
+    /**
+     * @param  array{
+     *     city: string,
+     *     country: string,
+     *     formatted_path: string,
+     *     house: string,
+     *     latitude: float,
+     *     longitude: float,
+     *     map: string,
+     *     probability?: float,
+     *     region: string,
+     *     street: string
+     * }  $data
+     *
+     * @throws InvalidOptionsException When option value has wrong type.
+     * @throws InvalidOptionsException When latitude value is outside range -90 to 90.
+     * @throws InvalidOptionsException When longitude value is outside range -180 to 180.
+     * @throws MissingOptionsException When required value is missing.
+     */
+    public function __construct(array $data)
+    {
+        $resolver = self::getResolver(get_class($this));
+        $options = $resolver->resolve($data);
+        $this->city = $options['city'];
+        $this->country = $options['country'];
+        $this->formatted_path = $options['formatted_path'];
+        $this->house = $options['house'];
+        $this->latitude = $options['latitude'];
+        $this->longitude = $options['longitude'];
+        $this->map = $options['map'];
+        $this->probability = $options['probability'];
+        $this->region = $options['region'];
+        $this->street = $options['street'];
     }
 
     /**
-     * @param  array{city:string,country:string,formatted_path:string,house:string,map:string,region:string,street:string,latitude:float,longitude:float,probability?:float}  $data
+     * @param  class-string<GisIntelligentSearchItem>  $class
      */
-    public static function fromArray(array $data): self
+    private static function getResolver(string $class): OptionsResolver
     {
-        if (null === self::$resolver) {
-            self::$resolver = new OptionsResolver();
-            self::configureOptions(self::$resolver);
+        if (! isset(self::$resolvers[$class])) {
+            self::$resolvers[$class] = new OptionsResolver();
+            static::configureOptions(self::$resolvers[$class]);
         }
-        $options = self::$resolver->resolve($data);
-        return new self(
-            $options['latitude'],
-            $options['longitude'],
-            $options['house'],
-            $options['street'],
-            $options['city'],
-            $options['region'],
-            $options['country'],
-            $options['formatted_path'],
-            $options['map'],
-            $options['probability'],
-        );
+
+        return self::$resolvers[$class];
     }
 
     public static function configureOptions(OptionsResolver $resolver): void

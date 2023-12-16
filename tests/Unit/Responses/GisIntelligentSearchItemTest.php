@@ -15,6 +15,7 @@ namespace Tests\Unit\Responses;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Tests\TestCase;
 use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
 
@@ -169,11 +170,11 @@ class GisIntelligentSearchItemTest extends TestCase
     }
 
     #[DataProvider('invalidValueTypesProvider')]
-    public function test_from_array_throws_exception_with_invalid_value_types(array $data, string $expected_message_regex): void
+    public function test_constructor_throws_exception_with_invalid_value_types(array $data, string $expected_message_regex): void
     {
         $this->expectException(InvalidOptionsException::class);
         $this->expectExceptionMessageMatches($expected_message_regex);
-        GisIntelligentSearchItem::fromArray($data);
+        new GisIntelligentSearchItem($data);
     }
 
     public static function invalidValuesProvider(): array
@@ -239,14 +240,145 @@ class GisIntelligentSearchItemTest extends TestCase
     }
 
     #[DataProvider('invalidValuesProvider')]
-    public function test_from_array_throws_exception_with_invalid_values(array $data, string $expected_exception_regex): void
+    public function test_constructor_throws_exception_with_invalid_values(array $data, string $expected_exception_regex): void
     {
         $this->expectException(InvalidOptionsException::class);
         $this->expectExceptionMessageMatches($expected_exception_regex);
-        GisIntelligentSearchItem::fromArray($data);
+        new GisIntelligentSearchItem($data);
     }
 
-    public function test_from_array_returns_instance_with_expected_property_values_without_optional_parameters(): void
+    public static function missingValuesProvider(): array
+    {
+        return [
+            'missing latitude' => [
+                [
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "latitude" is missing\.$/',
+            ],
+            'missing longitude' => [
+                [
+                    'latitude' => 31.708650589,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "longitude" is missing\.$/',
+            ],
+            'missing house' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'street' => 'street',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "house" is missing\.$/',
+            ],
+            'missing street' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "street" is missing\.$/',
+            ],
+            'missing city' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "city" is missing\.$/',
+            ],
+            'missing region' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'city' => 'city',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "region" is missing\.$/',
+            ],
+            'missing country' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'formatted_path' => 'street house, city, region, country',
+                    'map' => 'map',
+                ],
+                '/^The required option "country" is missing\.$/',
+            ],
+            'missing formatted path' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'map' => 'map',
+                ],
+                '/^The required option "formatted_path" is missing\.$/',
+            ],
+            'missing map' => [
+                [
+                    'latitude' => 31.708650589,
+                    'longitude' => -106.38999939,
+                    'house' => 'house',
+                    'street' => 'street',
+                    'city' => 'city',
+                    'region' => 'region',
+                    'country' => 'country',
+                    'formatted_path' => 'street house, city, region, country',
+                ],
+                '/^The required option "map" is missing\.$/',
+            ],
+        ];
+    }
+
+    #[DataProvider('missingValuesProvider')]
+    public function test_constructor_throws_exception_with_missing_values(array $data, string $expected_exception_regex): void
+    {
+        $this->expectException(MissingOptionsException::class);
+        $this->expectExceptionMessageMatches($expected_exception_regex);
+        new GisIntelligentSearchItem($data);
+    }
+
+    public function test_constructor_returns_instance_with_expected_property_values_without_optional_parameters(): void
     {
         $data = [
             'latitude' => 31.708650589,
@@ -259,7 +391,7 @@ class GisIntelligentSearchItemTest extends TestCase
             'formatted_path' => 'street house, city, region, country',
             'map' => 'map',
         ];
-        $actual = GisIntelligentSearchItem::fromArray($data);
+        $actual = new GisIntelligentSearchItem($data);
         $this->assertSame($data['latitude'], $actual->latitude);
         $this->assertSame($data['longitude'], $actual->longitude);
         $this->assertSame($data['house'], $actual->house);
@@ -267,12 +399,12 @@ class GisIntelligentSearchItemTest extends TestCase
         $this->assertSame($data['city'], $actual->city);
         $this->assertSame($data['region'], $actual->region);
         $this->assertSame($data['country'], $actual->country);
-        $this->assertSame($data['formatted_path'], $actual->formattedPath);
+        $this->assertSame($data['formatted_path'], $actual->formatted_path);
         $this->assertSame($data['map'], $actual->map);
         $this->assertNull($actual->probability);
     }
 
-    public function test_from_array_returns_instance_with_expected_property_values_with_optional_parameters(): void
+    public function test_constructor_returns_instance_with_expected_property_values_with_optional_parameters(): void
     {
         $data = [
             'latitude' => 31.708650589,
@@ -286,7 +418,7 @@ class GisIntelligentSearchItemTest extends TestCase
             'map' => 'map',
             'probability' => 0.543591136732,
         ];
-        $actual = GisIntelligentSearchItem::fromArray($data);
+        $actual = new GisIntelligentSearchItem($data);
         $this->assertSame($data['latitude'], $actual->latitude);
         $this->assertSame($data['longitude'], $actual->longitude);
         $this->assertSame($data['house'], $actual->house);
@@ -294,7 +426,7 @@ class GisIntelligentSearchItemTest extends TestCase
         $this->assertSame($data['city'], $actual->city);
         $this->assertSame($data['region'], $actual->region);
         $this->assertSame($data['country'], $actual->country);
-        $this->assertSame($data['formatted_path'], $actual->formattedPath);
+        $this->assertSame($data['formatted_path'], $actual->formatted_path);
         $this->assertSame($data['map'], $actual->map);
         $this->assertSame($data['probability'], $actual->probability);
     }
