@@ -42,6 +42,7 @@ class GisIntelligentSearchItemsTest extends TestCase
         ]);
         $sut = new GisIntelligentSearchItems($expected_item);
         $this->assertCount(1, $sut);
+        $this->assertTrue(isset($sut[0]));
         $this->assertContains($expected_item, $sut);
         $this->assertSame($expected_item, $sut[0]);
     }
