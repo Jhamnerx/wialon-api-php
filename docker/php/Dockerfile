@@ -1,8 +1,12 @@
 ARG PHP_VERSION=8.2
-FROM mlocati/php-extension-installer as php-extension-installer
-FROM php:${PHP_VERSION}-cli-alpine
-COPY --from=php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions \
+ARG DEPENDENCY_PROXY_PREFIX=${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX:-gitlab.com/xint0-open-source/dependency_proxy/containers}
+
+FROM ${DEPENDENCY_PROXY_PREFIX}/php:${PHP_VERSION}-cli-alpine
+
+ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+
+RUN chmod +x /usr/local/bin/install-php-extensions && \
+  install-php-extensions \
   @composer \
   xdebug \
   zip && \

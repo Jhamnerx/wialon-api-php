@@ -4,9 +4,9 @@ build:phpstan-image:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: /certs
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/phpstan:latest
-  image: docker:24.0.6
+  image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:latest
   services:
-    - name: docker:24.0.6-dind
+    - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:dind
       alias: docker
   rules:
     - changes:
@@ -17,6 +17,10 @@ build:phpstan-image:
   before_script:
     - echo "${CI_REGISTRY_PASSWORD}" | docker login "${CI_REGISTRY}" -u "${CI_REGISTRY_USER}" --password-stdin
   script:
-    - docker pull $IMAGE_NAME || true
-    - docker build --cache-from $IMAGE_NAME --tag $IMAGE_NAME docker/phpstan/
-    - docker push $IMAGE_NAME
+    - docker pull "${IMAGE_NAME}" || true
+    - docker build
+      --cache-from "${IMAGE_NAME}"
+      --build-arg "DEPENDENCY_PROXY_PREFIX=${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}"
+      --tag "${IMAGE_NAME}"
+      docker/phpstan/
+    - docker push "${IMAGE_NAME}"
