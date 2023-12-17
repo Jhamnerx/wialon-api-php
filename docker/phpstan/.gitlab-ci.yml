@@ -16,12 +16,10 @@ build:phpstan-image:
           - docker/phpstan/.gitlab-ci.yml
   before_script:
     - echo "${CI_REGISTRY_PASSWORD}" | docker login "${CI_REGISTRY}" -u "${CI_REGISTRY_USER}" --password-stdin
-    - echo "${CI_DEPENDENCY_PROXY_PASSWORD}" | docker login "${CI_DEPENDENCY_PROXY_SERVER}" -u "${CI_DEPENDENCY_PROXY_USER}" --password-stdin
   script:
     - docker pull "${IMAGE_NAME}" || true
     - docker build
       --cache-from "${IMAGE_NAME}"
-      --build-arg "DEPENDENCY_PROXY_PREFIX=${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}"
       --tag "${IMAGE_NAME}"
       docker/phpstan/
     - docker push "${IMAGE_NAME}"
