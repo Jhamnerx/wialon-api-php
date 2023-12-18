@@ -39,6 +39,8 @@ phpstan:
     key: phpstan
     paths:
       - .phpstan/
+  before_script:
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
   script:
     - 'phpstan analyse --error-format=gitlab --no-progress > code_quality.json'
   artifacts:
