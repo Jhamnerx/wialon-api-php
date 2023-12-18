@@ -37,7 +37,7 @@ phpstan:
     paths:
       - .phpstan/
   script:
-    - analyse --error-format=gitlab --no-progress > code_quality.json
+    - 'analyse --error-format=gitlab --no-progress > code_quality.json'
   artifacts:
     when: always
     paths:
