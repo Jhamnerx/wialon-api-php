@@ -36,9 +36,16 @@ phpstan:
     - if: $CI_COMMIT_TAG
       when: never
   cache:
-    key: phpstan
+    key:
+      prefix: phpstan
+      files:
+        - .phive/phars.xml
+        - composer.json
     paths:
       - .phpstan/
+      - /.phive
+      - /.composer
+    policy: pull-push
   before_script:
     - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
     - composer install
@@ -70,15 +77,18 @@ test:
           - docker/php/**/*
           - docker/php/*
           - docker/php/.gitlab-ci.yml
+          - .gitlab-ci.yml
     - if: $CI_COMMIT_TAG
       when: never
   cache:
     key:
       files:
+        - .phive/phars.xml
         - composer.json
       prefix: "PHP${PHP_VERSION}"
     paths:
-      - vendor/
+      - /.phive
+      - /.composer
   before_script:
     - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
     - composer install
