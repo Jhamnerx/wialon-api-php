@@ -43,11 +43,12 @@ phpstan:
         - composer.json
     paths:
       - .phpstan/
-      - /.phive
-      - /.composer
+      - .phive/
+      - .composer/
     policy: pull-push
   before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
+    - phive --home ./.phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
+    - composer --global config cache-dir ./.composer
     - composer install
   script:
     - 'phpstan analyse --error-format=gitlab --no-progress > code_quality.json'
@@ -87,10 +88,11 @@ test:
         - composer.json
       prefix: "PHP${PHP_VERSION}"
     paths:
-      - /.phive
-      - /.composer
+      - .phive/
+      - .composer/
   before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
+    - phive --home ./.phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
+    - composer --global config cache-dir ./.composer
     - composer install
   script:
     - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="junit.xml" --coverage-cobertura="coverage.xml"'
