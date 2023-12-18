@@ -84,3 +84,9 @@ fabric.properties
 
 # Phive
 /tools/
+
+### PHPStan
+# custom temp dir
+/.phpstan/
+# GitLab code quality report
+code_quality.json

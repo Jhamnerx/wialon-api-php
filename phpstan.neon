@@ -6,6 +6,7 @@ parameters:
         - tests
     bootstrapFiles:
         - tools/phpunit
+    tmpDir: .phpstan
 includes:
     - /composer/vendor/phpstan/phpstan-phpunit/extension.neon
     - /composer/vendor/phpstan/phpstan-phpunit/rules.neon
