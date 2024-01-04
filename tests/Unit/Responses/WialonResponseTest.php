@@ -66,4 +66,21 @@ class WialonResponseTest extends TestCase
 
         new WialonResponse(GisRoute::class, $stubResponseInterface);
     }
+
+    public function test_new_instance_returns_expected_gis_route_data(): void
+    {
+        $stubResponseInterface = $this->createStub(ResponseInterface::class);
+        $stubResponseInterface->method('getStatusCode')->willReturn(200);
+        $stubResponseInterface->method('getBody')->willReturn(Utils::streamFor($this->getFixtureContents('gis_route_response.json')));
+        $expectedPoints = json_decode($this->getFixtureContents('gis_route_response.json'))->points;
+
+        /** @var WialonResponse<GisRoute> $actual */
+        $actual = new WialonResponse(GisRoute::class, $stubResponseInterface);
+
+        $this->assertInstanceOf(GisRoute::class, $actual->data());
+        $this->assertSame('OK', $actual->data()->status);
+        $this->assertSame($expectedPoints, $actual->data()->points);
+        $this->assertSame(18605.4199219, $actual->data()->distance);
+        $this->assertSame(1080, $actual->data()->duration);
+    }
 }
