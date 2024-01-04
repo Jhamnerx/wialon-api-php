@@ -19,6 +19,9 @@ use Xint0\WialonPhp\WialonException;
  */
 class WialonResponse
 {
+    /** @var TData The response data */
+    protected $data;
+
     /**
      * @param  class-string  $dataClass
      *
@@ -27,7 +30,7 @@ class WialonResponse
     public function __construct(string $dataClass, public readonly ResponseInterface $response)
     {
         $this->verifyResponseHttpStatusCode();
-        $this->decodeResponse();
+        $this->data = $this->decodeResponse($dataClass);
     }
 
     /**
@@ -35,6 +38,7 @@ class WialonResponse
      */
     public function data()
     {
+        return $this->data;
     }
 
     /**
@@ -55,9 +59,10 @@ class WialonResponse
     }
 
     /**
+     * @return TData
      * @throws WialonException When response body cannot be decoded as JSON.
      */
-    protected function decodeResponse(): void
+    protected function decodeResponse(string $dataClass)
     {
         try {
             $decoded = json_decode($this->response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
@@ -68,5 +73,7 @@ class WialonResponse
         if (array_key_exists('error', $decoded)) {
             throw WialonException::serviceError((int)$decoded['error']);
         }
+
+        return new $dataClass($decoded);
     }
 }
