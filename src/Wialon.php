@@ -26,8 +26,11 @@ use Xint0\WialonPhp\Factories\HttpClientFactory;
 use Xint0\WialonPhp\Factories\RequestFactory;
 use Xint0\WialonPhp\Requests\AddressFormat;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
+use Xint0\WialonPhp\Requests\GisGetRouteParameters;
 use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
 use Xint0\WialonPhp\Responses\GisIntelligentSearchResponse;
+use Xint0\WialonPhp\Responses\GisRoute;
+use Xint0\WialonPhp\Responses\WialonResponse;
 
 class Wialon
 {
@@ -95,6 +98,29 @@ class Wialon
         return $this->parseGeofencesByResourceIdResponse(
             $this->sendRequest($this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId))
         );
+    }
+
+    /**
+     * Returns route between two points.
+     *
+     * @return WialonResponse<GisRoute>
+     */
+    public function getGisRoute(
+        float $latitude1,
+        float $longitude1,
+        float $latitude2,
+        float $longitude2
+    ): WialonResponse {
+        $requestParameters = new GisGetRouteParameters(
+            $latitude1,
+            $longitude1,
+            $latitude2,
+            $longitude2,
+            1,
+            $this->user['id'],
+        );
+        $response = $this->sendRequest($this->requestFactory->makeGisGetRouteRequest($requestParameters));
+        return new WialonResponse(GisRoute::class, $response);
     }
 
     /**
