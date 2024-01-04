@@ -10,6 +10,7 @@
 
 namespace Xint0\WialonPhp\Responses;
 
+use JsonException;
 use Psr\Http\Message\ResponseInterface;
 use Xint0\WialonPhp\WialonException;
 
@@ -26,6 +27,7 @@ class WialonResponse
     public function __construct(string $dataClass, public readonly ResponseInterface $response)
     {
         $this->verifyResponseHttpStatusCode();
+        $this->decodeResponse();
     }
 
     /**
@@ -49,6 +51,19 @@ class WialonResponse
                 throw WialonException::serverErrorHttpCode($httpStatusCode);
             }
             throw WialonException::unexpectedHttpCode($httpStatusCode);
+        }
+    }
+
+    /**
+     * @throws WialonException When response body cannot be decoded as JSON.
+     */
+    protected function decodeResponse(): void
+    {
+        try
+        {
+            $decoded = json_decode($this->response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new WialonException('Could not decode response.', 9002, $exception);
         }
     }
 }
