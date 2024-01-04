@@ -1,0 +1,43 @@
+<?php
+
+/*
+ * xint0/wialon-php
+ *
+ * Wialon API client
+ *
+ * Copyright (c) 2023. Rogelio Jacinto
+ */
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Responses;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use Psr\Http\Message\ResponseInterface;
+use Tests\Concerns\ProvidesServiceErrors;
+use Tests\TestCase;
+use Xint0\WialonPhp\Responses\GisRoute;
+use Xint0\WialonPhp\Responses\WialonResponse;
+use Xint0\WialonPhp\WialonException;
+
+#[CoversClass(WialonResponse::class)]
+#[UsesClass(GisRoute::class)]
+#[UsesClass(WialonException::class)]
+class WialonResponseTest extends TestCase
+{
+    use ProvidesServiceErrors;
+
+    #[DataProvider('unexpectedHttpCodeProvider')]
+    public function test_constructor_throws_wialon_exception_when_response_interface_status_is_not_success(int $httpStatusCode, string $expectedExceptionMessage, int $expectedExceptionCode): void
+    {
+        $stubResponseInterface = $this->createStub(ResponseInterface::class);
+        $stubResponseInterface->method('getStatusCode')->willReturn($httpStatusCode);
+        $this->expectException(WialonException::class);
+        $this->expectExceptionMessage($expectedExceptionMessage);
+        $this->expectExceptionCode($expectedExceptionCode);
+
+        new WialonResponse(GisRoute::class, $stubResponseInterface);
+    }
+}
