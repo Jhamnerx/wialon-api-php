@@ -101,29 +101,6 @@ class Wialon
     }
 
     /**
-     * Returns route between two points.
-     *
-     * @return WialonResponse<GisRoute>
-     */
-    public function getGisRoute(
-        float $latitude1,
-        float $longitude1,
-        float $latitude2,
-        float $longitude2
-    ): WialonResponse {
-        $requestParameters = new GisGetRouteParameters(
-            $latitude1,
-            $longitude1,
-            $latitude2,
-            $longitude2,
-            1,
-            $this->user['id'],
-        );
-        $response = $this->sendRequest($this->requestFactory->makeGisGetRouteRequest($requestParameters));
-        return new WialonResponse(GisRoute::class, $response);
-    }
-
-    /**
      * Returns list of location addresses based on the specified position.
      *
      * @param  float  $longitude
@@ -171,6 +148,30 @@ class Wialon
         ];
         $response = $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
         return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Returns route between two points.
+     *
+     * @return WialonResponse<GisRoute>
+     */
+    public function gisGetRoute(
+        float $latitude1,
+        float $longitude1,
+        float $latitude2,
+        float $longitude2
+    ): WialonResponse {
+        $this->validateSession();
+        $requestParameters = new GisGetRouteParameters(
+            $latitude1,
+            $longitude1,
+            $latitude2,
+            $longitude2,
+            1,
+            $this->user['id'],
+        );
+        $response = $this->sendRequest($this->requestFactory->makeGisGetRouteRequest($requestParameters));
+        return new WialonResponse(GisRoute::class, $response);
     }
 
     /**
