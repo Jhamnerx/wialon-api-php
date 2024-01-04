@@ -59,11 +59,14 @@ class WialonResponse
      */
     protected function decodeResponse(): void
     {
-        try
-        {
+        try {
             $decoded = json_decode($this->response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
             throw new WialonException('Could not decode response.', 9002, $exception);
+        }
+
+        if (array_key_exists('error', $decoded)) {
+            throw WialonException::serviceError((int)$decoded['error']);
         }
     }
 }
