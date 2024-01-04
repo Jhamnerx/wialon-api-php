@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Responses;
 
+use GuzzleHttp\Psr7\Utils;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -37,6 +38,18 @@ class WialonResponseTest extends TestCase
         $this->expectException(WialonException::class);
         $this->expectExceptionMessage($expectedExceptionMessage);
         $this->expectExceptionCode($expectedExceptionCode);
+
+        new WialonResponse(GisRoute::class, $stubResponseInterface);
+    }
+
+    public function test_constructor_throws_wialon_exception_when_response_interface_contents_cannot_be_decoded_as_json(): void
+    {
+        $stubResponseInterface = $this->createStub(ResponseInterface::class);
+        $stubResponseInterface->method('getStatusCode')->willReturn(200);
+        $stubResponseInterface->method('getBody')->willReturn(Utils::streamFor('{['));
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode(9002);
+        $this->expectExceptionMessage('Could not decode response.');
 
         new WialonResponse(GisRoute::class, $stubResponseInterface);
     }
