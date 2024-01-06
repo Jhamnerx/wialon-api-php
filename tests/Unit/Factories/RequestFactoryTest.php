@@ -19,12 +19,14 @@ use Xint0\WialonPhp\Factories\RequestFactory;
 use Tests\TestCase;
 use Xint0\WialonPhp\Requests\AddressFormat;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
+use Xint0\WialonPhp\Requests\GisGetRouteParameters;
 use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
 
 #[CoversClass(RequestFactory::class)]
 #[UsesClass(AddressFormat::class)]
 #[UsesClass(GisGeocodeRequestParameters::class)]
 #[UsesClass(GisIntelligentSearchParameters::class)]
+#[UsesClass(GisGetRouteParameters::class)]
 class RequestFactoryTest extends TestCase
 {
     public function test_can_create_instance_without_base_uri(): void
@@ -319,5 +321,18 @@ class RequestFactoryTest extends TestCase
         $request = $sut->makeGisIntelligentSearchRequest($params);
 
         $this->assertSame($expected_body, $request->getBody()->getContents());
+    }
+
+    public function test_make_gis_get_route_request_returns_request_interface_with_expected_attributes(): void
+    {
+        $params = new GisGetRouteParameters(31.7132597, -106.3956615, 31.8120716, -106.3971567, 1, 5794);
+        $expected_body = 'lat1=31.7132597&lon1=-106.3956615&lat2=31.8120716&lon2=-106.3971567&flags=1&uid=5794';
+
+        $sut = new RequestFactory();
+        $actual = $sut->makeGisGetRouteRequest($params);
+
+        $this->assertSame('POST', $actual->getMethod());
+        $this->assertSame('gis_get_route', $actual->getUri()->getPath());
+        $this->assertSame($expected_body, $actual->getBody()->getContents());
     }
 }
