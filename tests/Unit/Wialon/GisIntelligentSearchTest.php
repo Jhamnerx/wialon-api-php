@@ -104,8 +104,8 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch($phrase, $count);
-        $this->assertInstanceOf(ResponseInterface::class, $actual->source);
+        $sut->gisIntelligentSearch($phrase, $count);
+        $this->assertCount(2, $mockClient->getRequests());
     }
 
     public function test_makes_expected_request_with_optional_count_and_index_from_parameters(): void
@@ -138,8 +138,8 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch($phrase, $count, $index_from);
-        $this->assertInstanceOf(ResponseInterface::class, $actual->source);
+        $sut->gisIntelligentSearch($phrase, $count, $index_from);
+        $this->assertCount(2, $mockClient->getRequests());
     }
 
     public function test_throws_wialon_exception_when_session_id_is_null(): void
@@ -179,14 +179,11 @@ class GisIntelligentSearchTest extends TestCase
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
         $actual = $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
-        $this->assertTrue($actual->isSuccess());
-        $this->assertSame(200, $actual->httpCode());
-        $this->assertNull($actual->serviceError());
         $this->assertEquals($expectedItems, $actual->data());
     }
 
     #[DataProvider('serviceErrorProvider')]
-    public function test_returns_expected_value_on_service_error(string $responseContents, int $expectedCode): void
+    public function test_throws_wialon_exception_on_service_error_response(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $baseUri = 'https://track.agilogistics.net';
         $token = 'test_token';
@@ -209,14 +206,14 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
-        $this->assertFalse($actual->isSuccess());
-        $this->assertSame(200, $actual->httpCode());
-        $this->assertSame($expectedCode, $actual->serviceError());
-        $this->assertNull($actual->data());
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode($expectedCode);
+        $this->expectExceptionMessage($expectedMessage);
+        $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
     }
 
-    public function test_returns_expected_value_when_transfer_exception_is_thrown(): void
+    public function test_throws_wialon_exception_when_transfer_exception_is_thrown_while_processing_request(): void
     {
         $baseUri = 'https://track.agilogistics.net';
         $token = 'test_token';
@@ -237,15 +234,21 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
-        $this->assertFalse($actual->isSuccess());
-        $this->assertNull($actual->httpCode());
-        $this->assertNull($actual->serviceError());
-        $this->assertNull($actual->data());
-        $this->assertSame($previousException, $actual->source());
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode(9000);
+        $this->expectExceptionMessage('Service request failed.');
+        try {
+            $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
+        } catch (WialonException $exception) {
+            $this->assertSame($previousException, $exception->getPrevious());
+            throw $exception;
+        } catch (Exception $exception) {
+            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
+        }
     }
 
-    public function test_returns_expected_value_when_request_exception_is_thrown(): void
+    public function test_throws_wialon_exception_when_request_exception_is_thrown_while_processing_request(): void
     {
         $baseUri = 'https://track.agilogistics.net';
         $token = 'test_token';
@@ -265,16 +268,22 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
-        $this->assertFalse($actual->isSuccess());
-        $this->assertNull($actual->httpCode());
-        $this->assertNull($actual->serviceError());
-        $this->assertNull($actual->data());
-        $this->assertInstanceOf(RequestException::class, $actual->source());
-        $this->assertSame('Invalid request', $actual->source()->getMessage());
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode(9000);
+        $this->expectExceptionMessage('Service request failed.');
+        try {
+            $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
+        } catch (WialonException $exception) {
+            $this->assertInstanceOf(RequestException::class, $exception->getPrevious());
+            $this->assertSame('Invalid request', $exception->getPrevious()->getMessage());
+            throw $exception;
+        } catch (Exception $exception) {
+            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
+        }
     }
 
-    public function test_returns_expected_value_when_network_exception_is_thrown(): void
+    public function test_throws_wialon_exception_when_network_exception_is_thrown_while_processing_request(): void
     {
         $baseUri = 'https://track.agilogistics.net';
         $token = 'test_token';
@@ -294,17 +303,24 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
-        $this->assertFalse($actual->isSuccess());
-        $this->assertNull($actual->httpCode());
-        $this->assertNull($actual->serviceError());
-        $this->assertNull($actual->data());
-        $this->assertInstanceOf(NetworkException::class, $actual->source());
-        $this->assertSame('Network failure', $actual->source()->getMessage());
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode(9000);
+        $this->expectExceptionMessage('Service request failed.');
+
+        try {
+            $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
+        } catch (WialonException $exception) {
+            $this->assertInstanceOf(NetworkException::class, $exception->getPrevious());
+            $this->assertSame('Network failure', $exception->getPrevious()->getMessage());
+            throw $exception;
+        } catch (Exception $exception) {
+            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
+        }
     }
 
     #[DataProvider('unexpectedHttpCodeProvider')]
-    public function test_returns_response_with_expected_values_when_https_status_is_not_success_code(int $code): void
+    public function test_throws_wialon_exception_when_https_status_is_not_success_code(int $code, string $expectedMessage, int $expectedCode): void
     {
         $baseUri = 'https://track.agilogistics.net';
         $token = 'test_token';
@@ -327,13 +343,11 @@ class GisIntelligentSearchTest extends TestCase
 
         $sut = new Wialon($baseUri, $mockClient);
         $sut->login($token);
-        $actual = $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
-        $this->assertFalse($actual->isSuccess());
-        $this->assertSame($code, $actual->httpCode());
-        $this->assertNull($actual->serviceError());
-        $this->assertNull($actual->data());
-        $this->assertInstanceOf(ResponseInterface::class, $actual->source());
-        $actual->source->getBody()->rewind();
-        $this->assertSame('Error message', (string)$actual->source()->getBody());
+
+        $this->expectException(WialonException::class);
+        $this->expectExceptionCode($expectedCode);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $sut->gisIntelligentSearch('Avenida Campos Elíseos 9050, Juárez, Chihuahua 32472, México');
     }
 }

@@ -21,14 +21,13 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
-use Throwable;
 use Xint0\WialonPhp\Factories\HttpClientFactory;
 use Xint0\WialonPhp\Factories\RequestFactory;
 use Xint0\WialonPhp\Requests\AddressFormat;
 use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
 use Xint0\WialonPhp\Requests\GisGetRouteParameters;
 use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchResponse;
+use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
 use Xint0\WialonPhp\Responses\GisRoute;
 use Xint0\WialonPhp\Responses\WialonResponse;
 
@@ -177,23 +176,19 @@ class Wialon
     /**
      * Searches coordinates for the specified address phrase.
      *
+     * @return WialonResponse<GisIntelligentSearchItems>
      * @throws WialonException When there is no active session;
      */
     public function gisIntelligentSearch(
         string $phrase,
         int $count = 10,
         int $indexFrom = 0,
-    ): GisIntelligentSearchResponse {
+    ): WialonResponse {
         $this->validateSession();
         $params = new GisIntelligentSearchParameters($phrase, $this->user['id'], $count, $indexFrom);
-        try {
-            $response = $this->httpClient()
-                ->sendRequest($this->requestFactory->makeGisIntelligentSearchRequest($params));
-        } catch (Throwable $exception) {
-            return new GisIntelligentSearchResponse($exception);
-        }
+        $response = $this->sendRequest($this->requestFactory->makeGisIntelligentSearchRequest($params));
 
-        return new GisIntelligentSearchResponse($response);
+        return new WialonResponse(GisIntelligentSearchItems::class, $response);
     }
 
     /**
