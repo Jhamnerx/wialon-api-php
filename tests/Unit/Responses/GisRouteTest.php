@@ -197,6 +197,7 @@ class GisRouteTest extends TestCase
             ],
             'extra' => '',
         ];
+        /** @var GisRoute $actual */
         $actual = GisRoute::fromResponseJson($data);
         $this->assertSame($data['status'], $actual->status);
         $this->assertSame($data['points'], $actual->points);
