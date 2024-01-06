@@ -12,20 +12,24 @@ namespace Xint0\WialonPhp\Responses;
 
 use JsonException;
 use Psr\Http\Message\ResponseInterface;
+use ReflectionClass;
+use ReflectionException;
+use Xint0\WialonPhp\Contracts\ResponseData;
 use Xint0\WialonPhp\WialonException;
 
 /**
- * @template TData The type of response data.
+ * @template TData of ResponseData The type of response data.
  */
 class WialonResponse
 {
     /** @var TData The response data */
-    protected $data;
+    protected ResponseData $data;
 
     /**
-     * @param  class-string  $dataClass
+     * @param  class-string<ResponseData>  $dataClass
      *
      * @throws WialonException When response HTTP status code is not success.
+     * @throws ReflectionException When data class does not exist.
      */
     public function __construct(string $dataClass, public readonly ResponseInterface $response)
     {
@@ -34,9 +38,9 @@ class WialonResponse
     }
 
     /**
-     * @return TData
+     * The response data.
      */
-    public function data()
+    public function data(): ResponseData
     {
         return $this->data;
     }
@@ -59,10 +63,12 @@ class WialonResponse
     }
 
     /**
-     * @return TData
+     * @param  class-string<ResponseData>  $dataClass
+     *
      * @throws WialonException When response body cannot be decoded as JSON.
+     * @throws ReflectionException When class does not exist.
      */
-    protected function decodeResponse(string $dataClass)
+    protected function decodeResponse(string $dataClass): ResponseData
     {
         try {
             $decoded = json_decode($this->response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
@@ -72,6 +78,11 @@ class WialonResponse
 
         if (array_key_exists('error', $decoded)) {
             throw WialonException::serviceError((int)$decoded['error']);
+        }
+
+        $reflectionClass = new ReflectionClass($dataClass);
+        if ($reflectionClass->implementsInterface(ResponseData::class)) {
+            return $dataClass::fromResponseJson($decoded);
         }
 
         return new $dataClass($decoded);

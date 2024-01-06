@@ -19,6 +19,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
+use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
+use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
 use Xint0\WialonPhp\Responses\GisRoute;
 use Xint0\WialonPhp\Responses\WialonResponse;
 use Xint0\WialonPhp\WialonException;
@@ -82,5 +84,19 @@ class WialonResponseTest extends TestCase
         $this->assertSame($expectedPoints, $actual->data()->points);
         $this->assertSame(18605.4199219, $actual->data()->distance);
         $this->assertSame(1080, $actual->data()->duration);
+    }
+
+    public function test_new_instance_returns_expected_gis_intelligent_search_items_data(): void
+    {
+        $stubResponseInterface = $this->createStub(ResponseInterface::class);
+        $stubResponseInterface->method('getStatusCode')->willReturn(200);
+        $stubResponseInterface->method('getBody')->willReturn(Utils::streamFor($this->getFixtureContents('gis_intelligent_search_response.json')));
+        $expectedItems = new GisIntelligentSearchItems(...array_map(fn ($item) => new GisIntelligentSearchItem($item), json_decode($this->getFixtureContents('gis_intelligent_search_items.json'), true)));
+
+        /** @var WialonResponse<GisIntelligentSearchItems> $actual */
+        $actual = new WialonResponse(GisIntelligentSearchItems::class, $stubResponseInterface);
+
+        $this->assertInstanceOf(GisIntelligentSearchItems::class, $actual->data());
+        $this->assertEquals($expectedItems, $actual->data());
     }
 }
