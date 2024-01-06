@@ -30,7 +30,7 @@ use Xint0\WialonPhp\Factories\RequestFactory;
 use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
 use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
 use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchResponse;
+use Xint0\WialonPhp\Responses\WialonResponse;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 
@@ -39,8 +39,8 @@ use Xint0\WialonPhp\WialonException;
 #[UsesClass(GisIntelligentSearchItem::class)]
 #[UsesClass(GisIntelligentSearchItems::class)]
 #[UsesClass(GisIntelligentSearchParameters::class)]
-#[UsesClass(GisIntelligentSearchResponse::class)]
 #[UsesClass(WialonException::class)]
+#[UsesClass(WialonResponse::class)]
 class GisIntelligentSearchTest extends TestCase
 {
     use ProvidesServiceErrors;
@@ -243,8 +243,6 @@ class GisIntelligentSearchTest extends TestCase
         } catch (WialonException $exception) {
             $this->assertSame($previousException, $exception->getPrevious());
             throw $exception;
-        } catch (Exception $exception) {
-            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
         }
     }
 
@@ -278,8 +276,6 @@ class GisIntelligentSearchTest extends TestCase
             $this->assertInstanceOf(RequestException::class, $exception->getPrevious());
             $this->assertSame('Invalid request', $exception->getPrevious()->getMessage());
             throw $exception;
-        } catch (Exception $exception) {
-            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
         }
     }
 
@@ -314,8 +310,6 @@ class GisIntelligentSearchTest extends TestCase
             $this->assertInstanceOf(NetworkException::class, $exception->getPrevious());
             $this->assertSame('Network failure', $exception->getPrevious()->getMessage());
             throw $exception;
-        } catch (Exception $exception) {
-            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
         }
     }
 
