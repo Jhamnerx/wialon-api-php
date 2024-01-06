@@ -28,6 +28,8 @@ use Xint0\WialonPhp\WialonException;
 #[CoversClass(WialonResponse::class)]
 #[UsesClass(GisRoute::class)]
 #[UsesClass(WialonException::class)]
+#[UsesClass(GisIntelligentSearchItem::class)]
+#[UsesClass(GisIntelligentSearchItems::class)]
 class WialonResponseTest extends TestCase
 {
     use ProvidesServiceErrors;
