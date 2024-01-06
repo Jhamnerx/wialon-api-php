@@ -181,4 +181,26 @@ class GisRouteTest extends TestCase
         $this->assertSame($data['distance']['value'], $actual->distance);
         $this->assertSame($data['duration']['value'], $actual->duration);
     }
+
+    public function test_from_response_json_returns_instance_with_expected_values(): void
+    {
+        $data = [
+            'status' => 'OK',
+            'points' => 'points_data',
+            'distance' => [
+                'text' => '18.61 km',
+                'value' => 18605.4199219,
+            ],
+            'duration' => [
+                'text' => '18 min',
+                'value' => 1080,
+            ],
+            'extra' => '',
+        ];
+        $actual = GisRoute::fromResponseJson($data);
+        $this->assertSame($data['status'], $actual->status);
+        $this->assertSame($data['points'], $actual->points);
+        $this->assertSame($data['distance']['value'], $actual->distance);
+        $this->assertSame($data['duration']['value'], $actual->duration);
+    }
 }

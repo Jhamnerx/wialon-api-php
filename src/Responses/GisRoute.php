@@ -15,8 +15,9 @@ namespace Xint0\WialonPhp\Responses;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Xint0\WialonPhp\Contracts\ResponseData;
 
-class GisRoute
+class GisRoute implements ResponseData
 {
     /** @var string The request status. */
     public readonly string $status;
@@ -99,5 +100,15 @@ class GisRoute
                     ->ignoreUndefined();
             })
             ->ignoreUndefined();
+    }
+
+    /**
+     * @param  mixed  $source
+     *
+     * @return ResponseData
+     */
+    public static function fromResponseJson(mixed $source): ResponseData
+    {
+        return new self($source);
     }
 }
