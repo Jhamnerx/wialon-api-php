@@ -18,6 +18,7 @@ use Countable;
 use IteratorAggregate;
 use SplFixedArray;
 use Traversable;
+use Xint0\WialonPhp\Contracts\ResponseData;
 
 /**
  * Read-only list of GIS intelligent search items.
@@ -25,7 +26,7 @@ use Traversable;
  * @implements IteratorAggregate<int,GisIntelligentSearchItem>
  * @implements ArrayAccess<int,GisIntelligentSearchItem>
  */
-class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Countable
+class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Countable, ResponseData
 {
     /** @var SplFixedArray<GisIntelligentSearchItem> $items */
     private SplFixedArray $items;
@@ -93,5 +94,21 @@ class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Count
     public function offsetUnset(mixed $offset): void
     {
         throw new BadMethodCallException('Cannot unset value of read-only list.');
+    }
+
+    public static function fromResponseJson(mixed $source): static
+    {
+        $items = array_merge(...array_filter(array_map(
+            fn ($item) => is_array($item) && array_key_exists('items', $item) ? $item['items'] : null,
+            $source,
+        )));
+        $items = array_map(function ($item) {
+            $item['latitude'] = $item['y'];
+            unset($item['y']);
+            $item['longitude'] = $item['x'];
+            unset($item['x']);
+            return $item;
+        }, $items);
+        return new static(...array_map(fn ($item) => new GisIntelligentSearchItem($item), $items));
     }
 }

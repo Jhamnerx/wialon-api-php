@@ -133,4 +133,12 @@ class GisIntelligentSearchItemsTest extends TestCase
 
         unset($sut[0]);
     }
+
+    public function test_from_response_json_static_method_returns_instance_with_expected_values(): void
+    {
+        $source_json_array = json_decode($this->getFixtureContents('gis_intelligent_search_response.json'), true);
+        $expectedItems = new GisIntelligentSearchItems(...array_map(fn ($item) => new GisIntelligentSearchItem($item), json_decode($this->getFixtureContents('gis_intelligent_search_items.json'), true)));
+        $actual = GisIntelligentSearchItems::fromResponseJson($source_json_array);
+        $this->assertEquals($expectedItems, $actual);
+    }
 }
