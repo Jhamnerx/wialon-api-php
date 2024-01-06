@@ -18,7 +18,7 @@ use Xint0\WialonPhp\Contracts\ResponseData;
 use Xint0\WialonPhp\WialonException;
 
 /**
- * @template TData of ResponseData The type of response data.
+ * @template-covariant TData of ResponseData The type of response data.
  */
 class WialonResponse
 {
@@ -39,6 +39,8 @@ class WialonResponse
 
     /**
      * The response data.
+     *
+     * @return TData
      */
     public function data(): ResponseData
     {
