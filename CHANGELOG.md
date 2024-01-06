@@ -4,13 +4,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.1.0...master)
+## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.0...master)
+
+## [0.2.0](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.1.0...0.2.0) - 2024-01-05
+
+### Added
+
+- Add `Xint0\WialonPhp\Contracts\ResponseData` interface #1 #2 #6 #8 #11 #12
+- Add `Xint0\WialonPhp\Wialon::gisGetRoute` method #2 #13
+- Add `Xint0\WialonPhp\Responses\WialonResponse` class #2 #12
+- Add `Xint0\WialonPhp\Responses\GisRoute` class #2 #11
+- Add `Xint0\WialonPhp\Factories\RequestFactory::makeGisGetRouteRequest` method #2 #10
+- Add `Xint0\WialonPhp\Requests\GisGetRouteParameters` class #2 #9
+- Add `Xint0\WialonPhp\Wialon::gisIntelligentSearch` method #1 #8
+- Add `Xint0\WialonPhp\Responses\GisIntelligentSearchItems` class #1 #6
+- Add `Xint0\WialonPhp\Responses\GisIntelligentSearchItem` class #1 #5
+- Add `Xint0\WialonPhp\Factories\RequestFactory::makeGisIntelligentSearchRequest` method #1 #4
+- Add `Xint0\WialonPhp\Requests\GisIntelligentSearchParameters` class. #1 #3
+- Add `Xint0\WialonPhp\Requests\AddressFormat` class.
+- Add `Xint0\WialonPhp\Requests\GisGeocodeRequestParameters` class.
 
 ### Changed
 
-- Add `GisIntelligentSearchParameters` class.
-- Add `AddressFormat` class.
-- Add `GisGeocodeRequestParameters` class.
 - Upgrade PHPCS and PHPCBF to 3.8.0.
 - Replace PHPUnit annotations with attributes.
 - Drop support for PHP 8.0.
