@@ -96,7 +96,7 @@ class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Count
         throw new BadMethodCallException('Cannot unset value of read-only list.');
     }
 
-    public static function fromResponseJson(mixed $source): static
+    public static function fromResponseJson(mixed $source): self
     {
         $items = array_merge(...array_filter(array_map(
             fn ($item) => is_array($item) && array_key_exists('items', $item) ? $item['items'] : null,
@@ -109,6 +109,6 @@ class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Count
             unset($item['x']);
             return $item;
         }, $items);
-        return new static(...array_map(fn ($item) => new GisIntelligentSearchItem($item), $items));
+        return new self(...array_map(fn ($item) => new GisIntelligentSearchItem($item), $items));
     }
 }
