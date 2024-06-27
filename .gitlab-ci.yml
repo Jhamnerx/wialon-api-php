@@ -49,7 +49,7 @@ phpstan:
     COMPOSER_CACHE_DIR: ${CI_PROJECT_DIR}/.composer_cache
     PHIVE_HOME: ${CI_PROJECT_DIR}/.phive_home
   before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,A978220305CD5C32
     - composer install --no-progress --no-interaction --quiet
   script:
     - 'phpstan analyse --error-format=gitlab --no-progress > code_quality.json'
@@ -94,7 +94,7 @@ test:
     COMPOSER_CACHE_DIR: ${CI_PROJECT_DIR}/.composer_cache
     PHIVE_HOME: ${CI_PROJECT_DIR}/.phive_home
   before_script:
-    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,5E6DDE998AB73B8E
+    - phive --no-progress install --trust-gpg-keys 4AA394086372C20A,A978220305CD5C32
     - composer install --no-progress --no-interaction --quiet
   script:
     - 'XDEBUG_MODE=coverage ./tools/phpunit --coverage-text --colors=never --log-junit="junit.xml" --coverage-cobertura="coverage.xml"'
