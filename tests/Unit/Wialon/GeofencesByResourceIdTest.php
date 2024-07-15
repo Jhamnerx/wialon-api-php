@@ -68,7 +68,53 @@ class GeofencesByResourceIdTest extends TestCase
                 'flags' => 0x10,
             ])) .
             '&sid=' . urlencode($session_id);
-        $this->assertSame($expectedBody, (string) $getZoneDataRequest->getBody());
+        $this->assertSame($expectedBody, (string)$getZoneDataRequest->getBody());
+    }
+
+    public function test_makes_expected_request_when_ids_exists(): void
+    {
+        $baseUri = 'https://track.agilogistics.net';
+        $mockClient = new Client();
+        $mockClient->setDefaultException(new Exception('Unexpected request'));
+        $requestMatcher = new RequestMatcher('wialon/ajax.html', 'track.agilogistics.net', 'POST', 'https');
+        $loginResponseBody = $this->getFixtureContents('login_response.json');
+        $session_id = json_decode($loginResponseBody, true)['eid'];
+        $mockClient->on($requestMatcher, function (RequestInterface $request) use ($loginResponseBody) {
+            $requestBody = (string)$request->getBody();
+            if (str_contains($requestBody, 'svc=' . urlencode('token/login'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($loginResponseBody));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+
+            if (str_contains($requestBody, 'svc=' . urlencode('resource/get_zone_data'))) {
+                $stubResponse = $this->createStub(ResponseInterface::class);
+                $stubResponse->method('getBody')->willReturn(Utils::streamFor($this->getFixtureContents('resource_zone_data_response.json')));
+                $stubResponse->method('getStatusCode')->willReturn(200);
+                return $stubResponse;
+            }
+            throw new Exception('Unexpected request');
+        });
+        $resource_id = 1234;
+
+        $sut = new Wialon($baseUri, $mockClient);
+        $sut->login('test_token');
+
+        $geofences_ids = [99, 100];
+        $flags = 0x18;
+        $sut->geofencesByResourceId($resource_id, $geofences_ids, $flags);
+        $requests = $mockClient->getRequests();
+        $this->assertCount(2, $requests);
+        $getZoneDataRequest = $requests[1];
+        $expectedBody = 'svc=' . urlencode('resource/get_zone_data') .
+            '&params=' . urlencode(json_encode([
+                'itemId' => $resource_id,
+                'flags' => $flags,
+                'col' => $geofences_ids,
+            ])) .
+            '&sid=' . urlencode($session_id);
+        $this->assertSame($expectedBody, (string)$getZoneDataRequest->getBody());
     }
 
     public function test_throws_wialon_exception_when_session_id_is_null(): void
