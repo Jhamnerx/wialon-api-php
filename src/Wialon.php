@@ -34,11 +34,8 @@ use Xint0\WialonPhp\Responses\WialonResponse;
 class Wialon
 {
     private ClientInterface $httpClient;
-
     private RequestFactory $requestFactory;
-
     private ?string $sessionId = null;
-
     /** @var array<string,mixed>|null User data */
     private ?array $user = null;
 
@@ -69,7 +66,7 @@ class Wialon
      * If the `$new_uri` value is not valid or is `null` (not specified) the
      * service base URI is not updated.
      *
-     * @param  string|UriInterface|null  $new_uri The new service base URI value.
+     * @param  string|UriInterface|null  $new_uri  The new service base URI value.
      *
      * @return UriInterface
      */
@@ -91,11 +88,13 @@ class Wialon
      * @throws WialonException When response contains service error code.
      * @throws JsonException
      */
-    public function geofencesByResourceId(int $resource_id): array
+    public function geofencesByResourceId(int $resource_id, array $ids = [], int $flags = 0x10): array
     {
         $this->validateSession();
         return $this->parseGeofencesByResourceIdResponse(
-            $this->sendRequest($this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId))
+            $this->sendRequest(
+                $this->requestFactory->makeGeofencesByResourceIdRequest($resource_id, $this->sessionId, $ids, $flags)
+            )
         );
     }
 
@@ -206,7 +205,8 @@ class Wialon
      *
      * Returns `true` on success; `false` when service request fails.
      *
-     * @param string $token
+     * @param  string  $token
+     *
      * @return bool
      *
      * @throws WialonException When request fails; or when response status is not success;
@@ -370,7 +370,7 @@ class Wialon
     }
 
     /**
-     * @param ResponseInterface $response
+     * @param  ResponseInterface  $response
      *
      * @return void
      *
