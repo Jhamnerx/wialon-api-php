@@ -31,7 +31,6 @@ class RequestFactory
     private const DEFAULT_BASE_URI = 'https://hst-api.wialon.com';
     private const PATH_AJAX = 'wialon/ajax.html';
     private const PATH_GIS_GEOCODE = 'gis_geocode';
-
     protected UriInterface $baseUri;
     protected RequestFactoryInterface $requestFactory;
     protected StreamFactoryInterface $streamFactory;
@@ -39,7 +38,7 @@ class RequestFactory
     /**
      * Creates a new request factory
      *
-     * @param  string|UriInterface|null  $baseUri Service base URI
+     * @param  string|UriInterface|null  $baseUri  Service base URI
      *
      * @throws InvalidArgumentException When custom service base URI is not valid.
      */
@@ -59,7 +58,7 @@ class RequestFactory
      * If the new value is not valid or `null` (not specified) the service
      * base URI is not updated.
      *
-     * @param  string|UriInterface|null  $new_value Optional new service base
+     * @param  string|UriInterface|null  $new_value  Optional new service base
      * URI value.
      *
      * @return UriInterface The current service base URI.
@@ -75,9 +74,15 @@ class RequestFactory
     /**
      * @throws JsonException
      */
-    public function makeGeofencesByResourceIdRequest(int $resource_id, string $session_id): RequestInterface
-    {
-        return $this->makeRequest(self::encodeParams($this->getResourceGetZoneDataParams($resource_id, $session_id)));
+    public function makeGeofencesByResourceIdRequest(
+        int $resource_id,
+        string $session_id,
+        array $ids = [],
+        int $flags = 0x10
+    ): RequestInterface {
+        return $this->makeRequest(
+            self::encodeParams($this->getResourceGetZoneDataParams($resource_id, $session_id, $ids, $flags))
+        );
     }
 
     /**
@@ -140,7 +145,7 @@ class RequestFactory
         return join(
             '&',
             array_map(
-                fn ($k, $v) => $k . '=' . urlencode(is_object($v) || is_array($v) ? json_encode($v, JSON_THROW_ON_ERROR) : strval($v)),
+                fn($k, $v) => $k . '=' . urlencode(is_object($v) || is_array($v) ? json_encode($v, JSON_THROW_ON_ERROR) : strval($v)),
                 array_keys($params),
                 array_values($params)
             )
@@ -236,14 +241,18 @@ class RequestFactory
      * @return array{svc:string,params:string,sid:string}
      * @throws JsonException
      */
-    private function getResourceGetZoneDataParams(int $resource_id, string $session_id): array
+    private function getResourceGetZoneDataParams(int $resource_id, string $session_id, array $ids = [], int $flags = 0x10): array
     {
+        $params = [
+            'itemId' => $resource_id,
+            'flags' => $flags,
+        ];
+        if (count($ids) > 0) {
+            $params['col'] = $ids;
+        }
         return [
             'svc' => 'resource/get_zone_data',
-            'params' => json_encode([
-                'itemId' => $resource_id,
-                'flags' => 0x10,
-            ], JSON_THROW_ON_ERROR),
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
             'sid' => $session_id,
         ];
     }
