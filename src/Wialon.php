@@ -79,6 +79,8 @@ class Wialon
      * Returns list of geofences available in the specified resource.
      *
      * @param  int  $resource_id
+     * @param  array  $ids
+     * @param  int  $flags
      *
      * @return array<int,array<string,mixed>>
      *

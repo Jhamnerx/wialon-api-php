@@ -237,6 +237,8 @@ class RequestFactory
     /**
      * @param  int  $resource_id
      * @param  string  $session_id
+     * @param  array  $ids
+     * @param  int  $flags
      *
      * @return array{svc:string,params:string,sid:string}
      * @throws JsonException
