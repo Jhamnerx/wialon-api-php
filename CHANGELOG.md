@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.1...master)
 
+## [0.2.2](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.1...0.2.2) - 2024-07-19
+
+### Changed
+
+- `geofencesByResourceId` method in `Wialon` class accepts `ids` and `flags` to get specific geofence information.
+
 ## [0.2.1](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.0...0.2.1) - 2024-06-27
 
 ### Changed
