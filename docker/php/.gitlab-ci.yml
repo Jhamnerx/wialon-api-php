@@ -1,5 +1,5 @@
 build:php-image:
-  stage: .pre
+  stage: build
   parallel:
     matrix:
       - PHP_VERSION: ['8.1','8.2','8.3']
@@ -13,6 +13,7 @@ build:php-image:
           - docker/php/**/*
           - docker/php/*
           - docker/.gitlab-ci.yml
+          - .gitlab-ci.yml
   image: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:latest
   services:
     - name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/docker:dind
