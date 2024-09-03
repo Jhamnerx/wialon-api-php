@@ -1,5 +1,5 @@
 build:phpstan-image:
-  stage: .pre
+  stage: build
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: /certs
@@ -14,6 +14,7 @@ build:phpstan-image:
           - docker/phpstan/**/*
           - docker/phpstan/*
           - docker/phpstan/.gitlab-ci.yml
+          - .gitlab-ci.yml
   before_script:
     - echo "${CI_REGISTRY_PASSWORD}" | docker login "${CI_REGISTRY}" -u "${CI_REGISTRY_USER}" --password-stdin
   script:
