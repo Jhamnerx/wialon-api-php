@@ -59,14 +59,14 @@ class WialonResponseTest extends TestCase
     }
 
     #[DataProvider('serviceErrorProvider')]
-    public function test_constructor_throws_wialon_exception_when_response_has_service_error(string $contents, int $expectedExceptionCode, string $expectedExceptionMessage): void
+    public function test_constructor_throws_wialon_exception_when_response_has_service_error(string $responseContents, int $expectedCode, string $expectedMessage): void
     {
         $stubResponseInterface = $this->createStub(ResponseInterface::class);
         $stubResponseInterface->method('getStatusCode')->willReturn(200);
-        $stubResponseInterface->method('getBody')->willReturn(Utils::streamFor($contents));
+        $stubResponseInterface->method('getBody')->willReturn(Utils::streamFor($responseContents));
         $this->expectException(WialonException::class);
-        $this->expectExceptionCode($expectedExceptionCode);
-        $this->expectExceptionMessage($expectedExceptionMessage);
+        $this->expectExceptionCode($expectedCode);
+        $this->expectExceptionMessage($expectedMessage);
 
         new WialonResponse(GisRoute::class, $stubResponseInterface);
     }
