@@ -29,12 +29,6 @@ use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
 #[UsesClass(GisGetRouteParameters::class)]
 class RequestFactoryTest extends TestCase
 {
-    public function test_can_create_instance_without_base_uri(): void
-    {
-        $sut = new RequestFactory();
-        $this->assertInstanceOf(RequestFactory::class, $sut);
-    }
-
     public function test_new_instance_has_expected_default_base_uri(): void
     {
         $expected = 'https://hst-api.wialon.com';

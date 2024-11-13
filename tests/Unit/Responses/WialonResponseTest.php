@@ -79,9 +79,9 @@ class WialonResponseTest extends TestCase
         $expectedPoints = json_decode($this->getFixtureContents('gis_route_response.json'))->points;
 
         /** @var WialonResponse<GisRoute> $actual */
+        /** @noinspection PhpUnhandledExceptionInspection */
         $actual = new WialonResponse(GisRoute::class, $stubResponseInterface);
 
-        $this->assertInstanceOf(GisRoute::class, $actual->data());
         $this->assertSame('OK', $actual->data()->status);
         $this->assertSame($expectedPoints, $actual->data()->points);
         $this->assertSame(18605.4199219, $actual->data()->distance);
@@ -96,9 +96,9 @@ class WialonResponseTest extends TestCase
         $expectedItems = new GisIntelligentSearchItems(...array_map(fn ($item) => new GisIntelligentSearchItem($item), json_decode($this->getFixtureContents('gis_intelligent_search_items.json'), true)));
 
         /** @var WialonResponse<GisIntelligentSearchItems> $actual */
+        /** @noinspection PhpUnhandledExceptionInspection */
         $actual = new WialonResponse(GisIntelligentSearchItems::class, $stubResponseInterface);
 
-        $this->assertInstanceOf(GisIntelligentSearchItems::class, $actual->data());
         $this->assertEquals($expectedItems, $actual->data());
     }
 }

@@ -16,11 +16,11 @@ namespace Tests\Unit\Factories;
 
 use Http\Discovery\ClassDiscovery;
 use Http\Discovery\Strategy\MockClientStrategy;
+use Http\Mock\Client;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Client\ClientInterface;
-use Xint0\WialonPhp\Factories\HttpClientFactory;
 use PHPUnit\Framework\TestCase;
+use Xint0\WialonPhp\Factories\HttpClientFactory;
 
 #[CoversClass(HttpClientFactory::class)]
 class HttpClientFactoryTest extends TestCase
@@ -35,6 +35,6 @@ class HttpClientFactoryTest extends TestCase
     {
         $sut = new HttpClientFactory();
         $actual = $sut->make();
-        Assert::assertInstanceOf(ClientInterface::class, $actual);
+        Assert::assertInstanceOf(Client::class, $actual);
     }
 }

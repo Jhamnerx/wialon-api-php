@@ -18,15 +18,15 @@ use Xint0\WialonPhp\Contracts\ResponseData;
 use Xint0\WialonPhp\WialonException;
 
 /**
- * @template-covariant TData of ResponseData The type of response data.
+ * @template-covariant  TData of ResponseData  The type of response data.
  */
 class WialonResponse
 {
-    /** @var TData The response data */
+    /** @var ResponseData The response data */
     protected ResponseData $data;
 
     /**
-     * @param  class-string<ResponseData>  $dataClass
+     * @param  class-string<TData>  $dataClass
      *
      * @throws WialonException When response HTTP status code is not success.
      * @throws ReflectionException When data class does not exist.
@@ -42,7 +42,7 @@ class WialonResponse
      *
      * @return TData
      */
-    public function data(): ResponseData
+    public function data()
     {
         return $this->data;
     }

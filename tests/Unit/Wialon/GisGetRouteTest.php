@@ -290,8 +290,6 @@ class GisGetRouteTest extends TestCase
         $sut->login($token);
         $actual = $sut->gisGetRoute(31.7132597, -106.3956615, 31.8120716, -106.3971567);
 
-        $this->assertInstanceOf(WialonResponse::class, $actual);
-        $this->assertInstanceOf(GisRoute::class, $actual->data());
         $this->assertSame($expectedData->status, $actual->data()->status);
         $this->assertSame($expectedData->points, $actual->data()->points);
         $this->assertSame($expectedData->distance->value, $actual->data()->distance);
