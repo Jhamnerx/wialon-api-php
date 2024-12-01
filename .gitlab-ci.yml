@@ -1,12 +1,9 @@
+#file: noinspection ComposeMissingKeys
 include:
-  - template:
-    path: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
-  - template:
-    path: Code-Quality.gitlab-ci.yml
-  - local:
-    path: docker/php/.gitlab-ci.yml
-  - local:
-    path: docker/phpstan/.gitlab-ci.yml
+  - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
+  - template: 'Code-Quality.gitlab-ci.yml'
+  - local: 'docker/php/.gitlab-ci.yml'
+  - local: 'docker/phpstan/.gitlab-ci.yml'
 
 code_quality:
   rules:
