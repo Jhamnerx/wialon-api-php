@@ -12,7 +12,9 @@ code_quality:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         paths:
+          - src/*
           - src/**/*
+          - tests/*
           - tests/**/*
     - if: $CI_COMMIT_TAG
       when: never
@@ -29,11 +31,14 @@ phpstan:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         paths:
-          - src/**/*
-          - tests/**/*
-          - docker/phpstan/**/*
-          - docker/phpstan/*
+          - .gitlab-ci.yml
           - docker/phpstan/.gitlab-ci.yml
+          - docker/phpstan/*
+          - docker/phpstan/**/*
+          - src/*
+          - src/**/*
+          - tests/*
+          - tests/**/*
     - if: $CI_COMMIT_TAG
       when: never
   cache:
@@ -76,11 +81,14 @@ test:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         paths:
-          - src/**/*
-          - tests/**/*
-          - docker/php/**/*
-          - docker/php/*
+          - .gitlab-ci.yml
           - docker/php/.gitlab-ci.yml
+          - docker/php/*
+          - docker/php/**/*
+          - src/*
+          - src/**/*
+          - tests/*
+          - tests/**/*
     - if: $CI_COMMIT_TAG
       when: never
   cache:
