@@ -6,6 +6,6 @@
 /docker             export-ignore
 /tests              export-ignore
 docker-compose.yaml export-ignore
-phpcs.xml           export-ignore
-phpstan.neon        export-ignore
-phpunit.xml         export-ignore
+phpcs.xml.dist      export-ignore
+phpstan.neon.dist   export-ignore
+phpunit.xml.dist    export-ignore
