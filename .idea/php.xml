@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="MessDetector">
+    <phpmd_settings>
+      <phpmd_by_interpreter asDefaultInterpreter="true" interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" timeout="30000" />
+    </phpmd_settings>
+  </component>
   <component name="MessDetectorOptionsConfiguration">
     <option name="transferred" value="true" />
   </component>
@@ -16,6 +21,7 @@
     <phpcs_settings>
       <phpcs_by_interpreter interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" beautifier_path="/usr/src/app/tools/phpcbf" standards="MySource;PEAR;PSR1;PSR12;PSR2;Squiz;Zend" tool_path="/usr/src/app/tools/phpcs" timeout="60000" />
       <PhpCSConfiguration beautifier_path="$USER_HOME$/.local/bin/phpcbf" standards="MySource;PEAR;PSR1;PSR12;PSR2;Squiz;Zend" tool_path="$USER_HOME$/.local/bin/phpcs" />
+      <phpcs_by_interpreter asDefaultInterpreter="true" interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" beautifier_path="/usr/src/app/tools/phpcbf" standards="MySource;PEAR;PSR1;PSR12;PSR2;Squiz;Zend" tool_path="/usr/src/app/tools/phpcs" timeout="60000" />
     </phpcs_settings>
   </component>
   <component name="PhpExternalFormatter">
@@ -44,7 +50,7 @@
   <component name="PhpInterpreters">
     <interpreters>
       <interpreter id="44fdfc3d-16be-4343-91e0-75c0eb77186e" name="Docker PHP" home="docker-compose://DATA" auto="false" debugger_id="php.debugger.XDebug" debugger_extension="/usr/local/lib/php/extensions/no-debug-non-zts-20190902/xdebug.so">
-        <remote_data INTERPRETER_PATH="php" HELPERS_PATH="/opt/.phpstorm_helpers" VALID="true" RUN_AS_ROOT_VIA_SUDO="false" DOCKER_ACCOUNT_NAME="Docker Desktop" DOCKER_COMPOSE_SERVICE_NAME="app" DOCKER_REMOTE_PROJECT_PATH="/opt/project">
+        <remote_data INTERPRETER_PATH="php" HELPERS_PATH="/opt/.phpstorm_helpers" VALID="true" RUN_AS_ROOT_VIA_SUDO="false" DOCKER_ACCOUNT_NAME="Docker Desktop" DOCKER_COMPOSE_SERVICE_NAME="php" DOCKER_REMOTE_PROJECT_PATH="/opt/project">
           <type_data command="RUN" />
           <dockerComposeConfigurationPaths>
             <item value="$PROJECT_DIR$/docker-compose.yaml" />
@@ -66,14 +72,14 @@
   <component name="PhpInterpretersPhpInfoCache">
     <phpInfoCache>
       <interpreter name="Docker PHP">
-        <phpinfo binary_type="PHP" php_cgi="/usr/local/bin/php-cgi" php_cli="/usr/local/bin/php" path_separator=":" version="8.2.23">
+        <phpinfo binary_type="PHP" php_cgi="/usr/local/bin/php-cgi" php_cli="/usr/local/bin/php" path_separator=":" version="8.2.28">
           <additional_php_ini>/usr/local/etc/php/conf.d/docker-php-ext-sodium.ini, /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini, /usr/local/etc/php/conf.d/docker-php-ext-zip.ini</additional_php_ini>
           <configuration_file />
           <configuration_options>
             <configuration_option name="include_path" value=".:/usr/local/lib/php" />
           </configuration_options>
           <debuggers>
-            <debugger_info debugger="xdebug" debugger_version="3.3.2">
+            <debugger_info debugger="xdebug" debugger_version="3.4.3">
               <debug_extensions />
             </debugger_info>
           </debuggers>
@@ -117,7 +123,7 @@
         </phpinfo>
       </interpreter>
       <interpreter name="Docker PHPStan">
-        <phpinfo binary_type="PHP" php_cgi="/usr/local/bin/php-cgi" php_cli="/usr/local/bin/php" path_separator=":" version="8.2.23">
+        <phpinfo binary_type="PHP" php_cgi="/usr/local/bin/php-cgi" php_cli="/usr/local/bin/php" path_separator=":" version="8.2.28">
           <additional_php_ini>/usr/local/etc/php/conf.d/99_memory-limit.ini, /usr/local/etc/php/conf.d/docker-php-ext-sodium.ini</additional_php_ini>
           <configuration_file />
           <configuration_options>
@@ -190,6 +196,7 @@
       <extension name="exif" enabled="false" />
       <extension name="fann" enabled="false" />
       <extension name="ffmpeg" enabled="false" />
+      <extension name="frankenphp" enabled="false" />
       <extension name="ftp" enabled="false" />
       <extension name="gd" enabled="false" />
       <extension name="gearman" enabled="false" />
@@ -208,6 +215,7 @@
       <extension name="inotify" enabled="false" />
       <extension name="interbase" enabled="false" />
       <extension name="intl" enabled="false" />
+      <extension name="jsonpath" enabled="false" />
       <extension name="judy" enabled="false" />
       <extension name="ldap" enabled="false" />
       <extension name="libevent" enabled="false" />
@@ -233,9 +241,6 @@
       <extension name="opentelemetry" enabled="false" />
       <extension name="pcntl" enabled="false" />
       <extension name="pdflib" enabled="false" />
-      <extension name="pdo_ibm" enabled="false" />
-      <extension name="pdo_mysql" enabled="false" />
-      <extension name="pdo_pgsql" enabled="false" />
       <extension name="pgsql" enabled="false" />
       <extension name="pspell" enabled="false" />
       <extension name="pthreads" enabled="false" />
@@ -275,6 +280,7 @@
     <PhpStan_settings>
       <phpstan_by_interpreter interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" tool_path="/usr/src/app/tools/phpstan" timeout="60000" />
       <phpstan_by_interpreter interpreter_id="9013ca00-0eac-4ebb-8ef6-f82d2b7a8c80" tool_path="/composer/vendor/bin/phpstan" timeout="60000" />
+      <phpstan_by_interpreter asDefaultInterpreter="true" interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" tool_path="/usr/src/app/tools/phpstan" timeout="60000" />
     </PhpStan_settings>
   </component>
   <component name="PhpStanOptionsConfiguration">
@@ -287,6 +293,11 @@
     <phpunit_settings>
       <phpunit_by_interpreter interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" load_method="PHPUNIT_PHAR" configuration_file_path="/usr/src/app/phpunit.xml" custom_loader_path="/usr/src/app/vendor/autoload.php" phpunit_phar_path="/usr/src/app/tools/phpunit" use_configuration_file="true" />
     </phpunit_settings>
+  </component>
+  <component name="Psalm">
+    <Psalm_settings>
+      <psalm_fixer_by_interpreter asDefaultInterpreter="true" interpreter_id="44fdfc3d-16be-4343-91e0-75c0eb77186e" timeout="60000" />
+    </Psalm_settings>
   </component>
   <component name="PsalmOptionsConfiguration">
     <option name="transferred" value="true" />
