@@ -82,6 +82,7 @@ test:
       changes:
         paths:
           - .gitlab-ci.yml
+          - .phive/phars.xml
           - docker/php/.gitlab-ci.yml
           - docker/php/*
           - docker/php/**/*
