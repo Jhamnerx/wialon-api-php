@@ -11,6 +11,7 @@ build:php-image:
     - changes:
         paths:
           - .gitlab-ci.yml
+          - .phive/phars.xml
           - docker/.gitlab-ci.yml
           - docker/php/*
           - docker/php/**/*
