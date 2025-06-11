@@ -7,7 +7,7 @@ services:
     image: registry.gitlab.com/xint0-open-source/wialon-php/php:${PHP_VERSION:-8.2}
     volumes:
       - .:/usr/src/app
-      - phive:/.phive
+      - phive:/root/.phive
     command: php -S0.0.0.0:3000
   phpstan:
     build:
