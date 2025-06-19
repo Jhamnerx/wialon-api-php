@@ -80,8 +80,8 @@ class GetUnitsTest extends TestCase
                     'sortType' => 'sys_name',
                     'propType' => '',
                 ],
-                'force' => 1,
-                'flags' => 0x101,
+                'force' => 0,
+                'flags' => 0x105,
                 'from' => 0,
                 'to' => 0,
             ])) .

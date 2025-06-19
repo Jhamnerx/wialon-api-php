@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.1...master)
 
+### Changed
+
+- Include billing properties in `getUnits` response.
+
 ## [0.2.2](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.1...0.2.2) - 2024-07-19
 
 ### Changed
