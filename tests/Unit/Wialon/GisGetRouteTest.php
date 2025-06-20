@@ -155,8 +155,6 @@ class GisGetRouteTest extends TestCase
         } catch (WialonException $e) {
             $this->assertSame($previousException, $e->getPrevious());
             throw $e;
-        } catch (Exception $exception) {
-            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
         }
     }
 
@@ -191,8 +189,6 @@ class GisGetRouteTest extends TestCase
             $this->assertInstanceOf(RequestException::class, $e->getPrevious());
             $this->assertSame('Invalid request', $e->getPrevious()->getMessage());
             throw $e;
-        } catch (Exception $exception) {
-            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
         }
     }
 
@@ -227,8 +223,6 @@ class GisGetRouteTest extends TestCase
             $this->assertInstanceOf(NetworkException::class, $e->getPrevious());
             $this->assertSame('Network failure', $e->getPrevious()->getMessage());
             throw $e;
-        } catch (Exception $exception) {
-            $this->fail(sprintf('Unexpected exception [%s]: %s', get_class($exception), $exception->getMessage()));
         }
     }
 
