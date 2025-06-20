@@ -109,9 +109,9 @@ class Wialon
      *
      * @return array<int,string>
      *
-     * @throws WialonException When there is no active session; or when request fails;
-     * or when response status is not success; or when response contains error code.
-     * @throws JsonException
+     * @throws WialonException When there is no active session; or when request fails; or when response status is not
+     * the success code; or when response contains error code.
+     * @throws JsonException When response body fails to be parsed as JSON.
      */
     public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
     {
@@ -124,11 +124,11 @@ class Wialon
     /**
      * Returns list of units.
      *
-     * @return array<int,array<string,mixed>>
+     * @return array<string,mixed>
      *
-     * @throws WialonException When there is no active session; or when request fails;
-     * or when response status is not success; or when response contains error code.
-     * @throws JsonException
+     * @throws WialonException When there is no active session; or when request fails; or when response status is not
+     * the success code; or when response contains error code.
+     * @throws JsonException When response body fails to be parsed as JSON.
      */
     public function getUnits(): array
     {
@@ -154,6 +154,9 @@ class Wialon
      * Returns route between two points.
      *
      * @return WialonResponse<GisRoute>
+     * @throws WialonException When there is no active session; or when request fails; or when response status is not
+     * the success code; or when response contains error code.
+     * @noinspection PhpDocMissingThrowsInspection
      */
     public function gisGetRoute(
         float $latitude1,
@@ -171,6 +174,7 @@ class Wialon
             $this->user['id'],
         );
         $response = $this->sendRequest($this->requestFactory->makeGisGetRouteRequest($requestParameters));
+        /** @noinspection PhpUnhandledExceptionInspection */
         return new WialonResponse(GisRoute::class, $response);
     }
 

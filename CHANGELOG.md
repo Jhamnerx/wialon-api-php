@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.3.0...master)
 
+### Changed
+
+- Update Wialon method's PHPDoc annotations.
+
 ## [0.3.0](https://gitlab.com/xint0-open-source/wialon-php/-/compare/0.2.2...0.3.0) - 2025-06-19
 
 ### Changed
