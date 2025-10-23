@@ -1,26 +1,26 @@
 <?php
 
 /*
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
- * Wialon API client
+ * Cliente API de Wialon
  *
- * Copyright (c) 2024. Rogelio Jacinto
+ * Copyright (c) 2025. Jhamner
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp\Contracts;
+namespace Jhamnerx\WialonApiPhp\Contracts;
 
 /**
- * Wialon service response data.
+ * Datos de respuesta del servicio Wialon.
  */
 interface ResponseData
 {
     /**
-     * Creates instance of the implementing class from the JSON array decoded from the response body.
+     * Crea una instancia de la clase implementadora desde el array JSON decodificado del cuerpo de respuesta.
      *
-     * @param  mixed  $source  The decoded JSON array.
+     * @param  mixed  $source  El array JSON decodificado.
      *
      * @return ResponseData
      */

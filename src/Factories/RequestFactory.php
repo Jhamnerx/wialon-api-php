@@ -1,18 +1,18 @@
 <?php
 
 /**
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
- * Wialon API client.
+ * Cliente API de Wialon.
  *
- * @author Rogelio Jacinto
- * @copyright 2022 Rogelio Jacinto
- * @license https://gitlab.com/xint0-open-source/wialon-php/-/blob/main/LICENSE MIT License
+ * @author Jhamner
+ * @copyright 2025 Jhamner
+ * @license https://github.com/jhamnerx/wialon-api-php/blob/main/LICENSE MIT License
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp\Factories;
+namespace Jhamnerx\WialonApiPhp\Factories;
 
 use Http\Discovery\Psr17FactoryDiscovery;
 use InvalidArgumentException;
@@ -22,9 +22,9 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UriInterface;
 use Throwable;
-use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
-use Xint0\WialonPhp\Requests\GisGetRouteParameters;
-use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisGeocodeRequestParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisGetRouteParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisIntelligentSearchParameters;
 
 class RequestFactory
 {
@@ -36,11 +36,11 @@ class RequestFactory
     protected StreamFactoryInterface $streamFactory;
 
     /**
-     * Creates a new request factory
+     * Crea una nueva fábrica de peticiones
      *
-     * @param  string|UriInterface|null  $baseUri  Service base URI
+     * @param  string|UriInterface|null  $baseUri  URI base del servicio
      *
-     * @throws InvalidArgumentException When custom service base URI is not valid.
+     * @throws InvalidArgumentException Cuando la URI base personalizada del servicio no es válida.
      */
     public function __construct(UriInterface|string $baseUri = null)
     {
@@ -50,18 +50,18 @@ class RequestFactory
     }
 
     /**
-     * Gets or sets service base URI.
+     * Obtiene o establece la URI base del servicio.
      *
-     * When optional new value parameter is specified the service base URI
-     * value is updated if valid.
+     * Cuando se especifica el parámetro opcional de nuevo valor, el valor de la URI
+     * base del servicio se actualiza si es válido.
      *
-     * If the new value is not valid or `null` (not specified) the service
-     * base URI is not updated.
+     * Si el nuevo valor no es válido o es `null` (no especificado), la URI
+     * base del servicio no se actualiza.
      *
-     * @param  string|UriInterface|null  $new_value  Optional new service base
-     * URI value.
+     * @param  string|UriInterface|null  $new_value  Valor opcional de nueva URI base
+     * del servicio.
      *
-     * @return UriInterface The current service base URI.
+     * @return UriInterface La URI base actual del servicio.
      */
     public function baseUri(UriInterface|string $new_value = null): UriInterface
     {
@@ -134,6 +134,100 @@ class RequestFactory
         return $this->makeRequest(self::encodeParams($this->getSearchItemsRequestParams($params, $session_id)));
     }
 
+
+    public function makeExecReportRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->execReporteRequestParams($params, $session_id)));
+    }
+
+    public function makeSelectResultRowsReportRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->selectResultRowsRequestParams($params, $session_id)));
+    }
+    public function makeCleanupResultReportRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->cleanupResultsRequestParams($params, $session_id)));
+    }
+
+    /**
+     * Crea petición para cargar mensajes en un intervalo
+     * 
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return RequestInterface
+     * @throws JsonException
+     */
+    public function makeLoadIntervalRequest(array $params, string $session_id): RequestInterface
+    {
+
+        return $this->makeRequest(self::encodeParams($this->getLoadIntervalRequestParams($params, $session_id)));
+    }
+
+    /**
+     * Crea petición para obtener mensajes del cargador
+     * 
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return RequestInterface
+     * @throws JsonException
+     */
+    public function makeGetMessagesRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->getGetMessagesRequestParams($params, $session_id)));
+    }
+
+    /**
+     * Crea petición para descargar mensajes del cargador
+     * 
+     * @param string $session_id
+     * @return RequestInterface
+     * @throws JsonException
+     */
+    public function makeUnloadRequest(string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->getUnloadRequestParams($session_id)));
+    }
+
+    /**
+     * Crea petición para buscar un elemento por ID
+     * 
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return RequestInterface
+     * @throws JsonException
+     */
+    public function makeSearchItemRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->getSearchItemRequestParams($params, $session_id)));
+    }
+
+    /**
+     * Crea petición para obtener la lista de tokens
+     * 
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return RequestInterface
+     * @throws JsonException
+     */
+    public function makeTokenListRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->getTokenListRequestParams($params, $session_id)));
+    }
+
+    /**
+     * Crea petición para crear, actualizar o eliminar un token
+     * 
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return RequestInterface
+     * @throws JsonException
+     */
+    public function makeTokenUpdateRequest(array $params, string $session_id): RequestInterface
+    {
+        return $this->makeRequest(self::encodeParams($this->getTokenUpdateRequestParams($params, $session_id)));
+    }
+
+
     /**
      * @param  array<string,bool|float|int|string|null|\JsonSerializable|array>  $params
      *
@@ -176,6 +270,7 @@ class RequestFactory
 
     private function makeRequest(string $content, string $path = self::PATH_AJAX): RequestInterface
     {
+
         $body = $this->streamFactory->createStream($content);
         return $this->requestFactory
             ->createRequest('POST', $this->baseUri->withPath($path))
@@ -270,6 +365,120 @@ class RequestFactory
     {
         return [
             'svc' => 'core/search_items',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+
+    private function execReporteRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'report/exec_report',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+    private function selectResultRowsRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'report/select_result_rows',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+    private function cleanupResultsRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'report/cleanup_result',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
+     */
+    private function getLoadIntervalRequestParams(array $params, string $session_id): array
+    {
+
+        return [
+            'svc' => 'messages/load_interval',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
+     */
+    private function getGetMessagesRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'messages/get_messages',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+
+    /**
+     * @param string $session_id
+     * @return array{svc:string,params:string,sid:string}
+     */
+    private function getUnloadRequestParams(string $session_id): array
+    {
+        return [
+            'svc' => 'messages/unload',
+            'params' => '{}',
+            'sid' => $session_id,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
+     */
+    private function getSearchItemRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'core/search_item',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
+     */
+    private function getTokenListRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'token/list',
+            'params' => json_encode($params, JSON_THROW_ON_ERROR),
+            'sid' => $session_id,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $params
+     * @param string $session_id
+     * @return array{svc:string,params:string,sid:string}
+     * @throws JsonException
+     */
+    private function getTokenUpdateRequestParams(array $params, string $session_id): array
+    {
+        return [
+            'svc' => 'token/update',
             'params' => json_encode($params, JSON_THROW_ON_ERROR),
             'sid' => $session_id,
         ];

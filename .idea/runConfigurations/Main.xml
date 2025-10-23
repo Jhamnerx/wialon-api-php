@@ -1,6 +1,0 @@
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Main" type="PHPUnitRunConfigurationType" factoryName="PHPUnit">
-    <TestRunner class="Tests\Unit\WialonTest" configuration_file="/usr/src/app/phpunit.xml.dist" file="$PROJECT_DIR$/tests/Unit/WialonTest.php" scope="XML" />
-    <method v="2" />
-  </configuration>
-</component>

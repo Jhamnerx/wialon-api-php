@@ -13,8 +13,8 @@ use BadMethodCallException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use Tests\TestCase;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItem;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItems;
 
 #[CoversClass(GisIntelligentSearchItems::class)]
 #[UsesClass(GisIntelligentSearchItem::class)]

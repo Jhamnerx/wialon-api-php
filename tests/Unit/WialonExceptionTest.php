@@ -18,7 +18,7 @@ use Http\Client\Exception\TransferException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\ProvidesServiceErrors;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\WialonException;
 use Tests\TestCase;
 
 #[CoversClass(WialonException::class)]

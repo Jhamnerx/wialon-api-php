@@ -1,16 +1,16 @@
 <?php
 
 /*
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
  * Wialon API client
  *
- * Copyright (c) 2023. Rogelio Jacinto
+ * Copyright (c) 2025. Jhamner
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp\Responses;
+namespace Jhamnerx\WialonApiPhp\Responses;
 
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
@@ -106,11 +106,11 @@ class GisIntelligentSearchItem
         $resolver->define('longitude')
             ->required()
             ->allowedTypes('float')
-            ->allowedValues(fn (float $v) => $v >= -180.00000000 && $v <= 180.00000000);
+            ->allowedValues(fn(float $v) => $v >= -180.00000000 && $v <= 180.00000000);
         $resolver->define('latitude')
             ->required()
             ->allowedTypes('float')
-            ->allowedValues(fn (float $v) => $v >= -90.00000000 && $v <= 90.00000000);
+            ->allowedValues(fn(float $v) => $v >= -90.00000000 && $v <= 90.00000000);
         $resolver->define('probability')
             ->default(null)
             ->allowedTypes('null', 'float');

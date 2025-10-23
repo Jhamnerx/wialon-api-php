@@ -26,10 +26,10 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Throwable;
-use Xint0\WialonPhp\Factories\RequestFactory;
-use Xint0\WialonPhp\Wialon;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Wialon;
 use Tests\TestCase;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 #[CoversClass(Wialon::class)]
 #[UsesClass(RequestFactory::class)]

@@ -1,16 +1,16 @@
 <?php
 
 /*
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
  * Wialon API client
  *
- * Copyright (c) 2023. Rogelio Jacinto
+ * Copyright (c) 2025. Jhamner
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp\Responses;
+namespace Jhamnerx\WialonApiPhp\Responses;
 
 use ArrayAccess;
 use BadMethodCallException;
@@ -18,7 +18,7 @@ use Countable;
 use IteratorAggregate;
 use SplFixedArray;
 use Traversable;
-use Xint0\WialonPhp\Contracts\ResponseData;
+use Jhamnerx\WialonApiPhp\Contracts\ResponseData;
 
 /**
  * Read-only list of GIS intelligent search items.
@@ -99,7 +99,7 @@ class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Count
     public static function fromResponseJson(mixed $source): self
     {
         $items = array_merge(...array_filter(array_map(
-            fn ($item) => is_array($item) && array_key_exists('items', $item) ? $item['items'] : null,
+            fn($item) => is_array($item) && array_key_exists('items', $item) ? $item['items'] : null,
             $source,
         )));
         $items = array_map(function ($item) {
@@ -109,6 +109,6 @@ class GisIntelligentSearchItems implements IteratorAggregate, ArrayAccess, Count
             unset($item['x']);
             return $item;
         }, $items);
-        return new self(...array_map(fn ($item) => new GisIntelligentSearchItem($item), $items));
+        return new self(...array_map(fn($item) => new GisIntelligentSearchItem($item), $items));
     }
 }

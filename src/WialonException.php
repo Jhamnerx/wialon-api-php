@@ -1,55 +1,55 @@
 <?php
 
 /**
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
- * Wialon API client.
+ * Cliente API de Wialon.
  *
- * @author Rogelio Jacinto
- * @copyright 2022 Rogelio Jacinto
- * @license https://gitlab.com/xint0-open-source/wialon-php/-/blob/main/LICENSE MIT License
+ * @author Jhamner
+ * @copyright 2025 Jhamner
+ * @license https://github.com/jhamnerx/wialon-api-php/blob/main/LICENSE MIT License
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp;
+namespace Jhamnerx\WialonApiPhp;
 
 use Psr\Http\Client\ClientExceptionInterface;
 
 /**
- * Exception thrown if a Wialon client error occurs.
+ * Excepción lanzada si ocurre un error del cliente Wialon.
  */
 class WialonException extends \RuntimeException
 {
     private const SERVICE_ERROR_MESSAGES = [
-        0 => 'Success.',
-        1 => 'Invalid session.',
-        2 => 'Invalid service name.',
-        3 => 'Invalid result.',
-        4 => 'Invalid input.',
-        5 => 'Error performing request.',
-        6 => 'Unknown error.',
-        7 => 'Access denied.',
-        8 => 'Invalid user name or password.',
-        9 => 'Authorization server is unavailable.',
-        10 => 'Reached limit of concurrent requests.',
-        11 => 'Password reset error.',
-        14 => 'Billing error.',
-        1001 => 'No messages for selected interval.',
-        1002 => 'Item with same properties already exists or cannot be created according to billing restrictions.',
-        1003 => 'Only one request is allowed at the moment.',
-        1004 => 'Limit of messages has been exceeded.',
-        1005 => 'Execution time has exceeded the limit.',
-        1006 => 'Exceeding the limit of attempts to enter a two-factor authorization code.',
-        1011 => 'Your IP has changed or session has expired.',
-        2006 => 'Not possible to transfer unit to this account.',
-        2008 => 'User does not have access to unit (due to transferring to new account).',
-        2014 => 'Selected user is a creator for some system objects, thus cannot be bound to new account.',
-        2015 => 'Cannot delete sensor because it is used in another sensor or advanced properties of unit.',
+        0 => 'Éxito.',
+        1 => 'Sesión inválida.',
+        2 => 'Nombre de servicio inválido.',
+        3 => 'Resultado inválido.',
+        4 => 'Entrada inválida.',
+        5 => 'Error al realizar la petición.',
+        6 => 'Error desconocido.',
+        7 => 'Acceso denegado.',
+        8 => 'Nombre de usuario o contraseña inválidos.',
+        9 => 'Servidor de autorización no disponible.',
+        10 => 'Límite de peticiones concurrentes alcanzado.',
+        11 => 'Error al restablecer contraseña.',
+        14 => 'Error de facturación.',
+        1001 => 'No hay mensajes para el intervalo seleccionado.',
+        1002 => 'Ya existe un elemento con las mismas propiedades o no puede ser creado según las restricciones de facturación.',
+        1003 => 'Solo se permite una petición en este momento.',
+        1004 => 'Se ha excedido el límite de mensajes.',
+        1005 => 'El tiempo de ejecución ha excedido el límite.',
+        1006 => 'Se excedió el límite de intentos para introducir un código de autorización de dos factores.',
+        1011 => 'Tu IP ha cambiado o la sesión ha expirado.',
+        2006 => 'No es posible transferir la unidad a esta cuenta.',
+        2008 => 'El usuario no tiene acceso a la unidad (debido a la transferencia a nueva cuenta).',
+        2014 => 'El usuario seleccionado es creador de algunos objetos del sistema, por lo tanto no puede ser vinculado a nueva cuenta.',
+        2015 => 'No se puede eliminar el sensor porque está siendo usado en otro sensor o propiedades avanzadas de la unidad.',
     ];
 
     /**
-     * Create exception to be thrown when HTTP client throws exception.
+     * Crear excepción para ser lanzada cuando el cliente HTTP lanza una excepción.
      *
      * @param  ClientExceptionInterface  $exception
      *
@@ -57,21 +57,21 @@ class WialonException extends \RuntimeException
      */
     public static function fromClientExceptionInterface(ClientExceptionInterface $exception): self
     {
-        return new self('Service request failed.', 9000, $exception);
+        return new self('Falló la petición del servicio.', 9000, $exception);
     }
 
     /**
-     * Create exception to be thrown when client does not have a session ID.
+     * Crear excepción para ser lanzada cuando el cliente no tiene un ID de sesión.
      *
      * @return self
      */
     public static function noSessionException(): self
     {
-        return new self('Client does not have session ID.', 9001);
+        return new self('El cliente no tiene ID de sesión.', 9001);
     }
 
     /**
-     * Create exception to be thrown when response includes error code.
+     * Crear excepción para ser lanzada cuando la respuesta incluye código de error.
      *
      * @param  int  $error_code
      *
@@ -80,12 +80,12 @@ class WialonException extends \RuntimeException
     public static function serviceError(int $error_code): self
     {
         $error_message = array_key_exists($error_code, self::SERVICE_ERROR_MESSAGES) ?
-            self::SERVICE_ERROR_MESSAGES[$error_code] : "Unknown service error code $error_code.";
-        return new self("Service error: $error_message", $error_code);
+            self::SERVICE_ERROR_MESSAGES[$error_code] : "Código de error de servicio desconocido $error_code.";
+        return new self("Error del servicio: $error_message", $error_code);
     }
 
     /**
-     * Create exception to be thrown when response HTTP status code is client error code.
+     * Crear excepción para ser lanzada cuando el código de estado HTTP de respuesta es código de error del cliente.
      *
      * @param  int  $http_status
      *
@@ -93,12 +93,12 @@ class WialonException extends \RuntimeException
      */
     public static function clientErrorHttpCode(int $http_status): self
     {
-        $error_message = "Client error code: $http_status.";
+        $error_message = "Código de error del cliente: $http_status.";
         return new self($error_message, 10000 + $http_status);
     }
 
     /**
-     * Create exception to be thrown when response HTTP status code is server error code.
+     * Crear excepción para ser lanzada cuando el código de estado HTTP de respuesta es código de error del servidor.
      *
      * @param  int  $http_status
      *
@@ -106,12 +106,12 @@ class WialonException extends \RuntimeException
      */
     public static function serverErrorHttpCode(int $http_status): self
     {
-        $error_message = "Server error code: $http_status.";
+        $error_message = "Código de error del servidor: $http_status.";
         return new self($error_message, 20000 + $http_status);
     }
 
     /**
-     * Create exception to be thrown when response HTTP status code is not expected code.
+     * Crear excepción para ser lanzada cuando el código de estado HTTP de respuesta no es el código esperado.
      *
      * @param  int  $http_status
      *
@@ -119,7 +119,7 @@ class WialonException extends \RuntimeException
      */
     public static function unexpectedHttpCode(int $http_status): self
     {
-        $error_message = "Unexpected code: $http_status.";
+        $error_message = "Código inesperado: $http_status.";
         return new self($error_message, 30000 + $http_status);
     }
 }

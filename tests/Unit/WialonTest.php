@@ -21,9 +21,9 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use Tests\TestCase;
-use Xint0\WialonPhp\Factories\HttpClientFactory;
-use Xint0\WialonPhp\Factories\RequestFactory;
-use Xint0\WialonPhp\Wialon;
+use Jhamnerx\WialonApiPhp\Factories\HttpClientFactory;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Wialon;
 
 #[CoversClass(Wialon::class)]
 #[UsesClass(HttpClientFactory::class)]

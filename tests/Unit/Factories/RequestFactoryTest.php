@@ -15,12 +15,12 @@ namespace Tests\Unit\Factories;
 use Http\Discovery\Psr17FactoryDiscovery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use Xint0\WialonPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
 use Tests\TestCase;
-use Xint0\WialonPhp\Requests\AddressFormat;
-use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
-use Xint0\WialonPhp\Requests\GisGetRouteParameters;
-use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
+use Jhamnerx\WialonApiPhp\Requests\AddressFormat;
+use Jhamnerx\WialonApiPhp\Requests\GisGeocodeRequestParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisGetRouteParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisIntelligentSearchParameters;
 
 #[CoversClass(RequestFactory::class)]
 #[UsesClass(AddressFormat::class)]

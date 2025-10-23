@@ -1,19 +1,19 @@
 {
-  "name": "xint0/wialon-php",
+  "name": "jhamnerx/wialon-api-php",
   "description": "PHP client for the Wialon API.",
   "type": "library",
-  "homepage": "https://gitlab.com/xint0-open-source/wialon-php",
+  "homepage": "https://github.com/jhamnerx/wialon-api-php",
   "minimum-stability": "stable",
   "license": "MIT",
   "readme": "README.md",
   "support": {
-    "email": "rogelio.jacinto+wialon-php@gmail.com",
-    "issues": "https://gitlab.com/xint0-open-source/wialon-php/-/issues",
-    "source": "https://gitlab.com/xint0-open-source/wialon-php/-/tree/main"
+    "email": "jhamnerx1x@gmail.com",
+    "issues": "https://github.com/jhamnerx/wialon-api-php/issues",
+    "source": "https://github.com/jhamnerx/wialon-api-php"
   },
   "autoload": {
     "psr-4": {
-      "Xint0\\WialonPhp\\": "src/"
+      "Jhamnerx\\WialonApiPhp\\": "src/"
     }
   },
   "autoload-dev": {
@@ -23,8 +23,8 @@
   },
   "authors": [
     {
-      "name": "Rogelio Jacinto",
-      "email": "rogelio.jacinto@gmail.com",
+      "name": "Jhamner",
+      "email": "jhamnerx1x@gmail.com",
       "role": "lead"
     }
   ],
@@ -40,7 +40,8 @@
   "require-dev": {
     "guzzlehttp/psr7": "^2.0",
     "php-http/mock-client": "^1.0",
-    "php-http/message": "^1.0"
+    "php-http/message": "^1.0",
+    "phpunit/phpunit": "^12.4"
   },
   "config": {
     "allow-plugins": {

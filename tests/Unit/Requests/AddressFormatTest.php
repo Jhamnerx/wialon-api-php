@@ -8,7 +8,7 @@ use DomainException;
 use LengthException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Xint0\WialonPhp\Requests\AddressFormat;
+use Jhamnerx\WialonApiPhp\Requests\AddressFormat;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(AddressFormat::class)]

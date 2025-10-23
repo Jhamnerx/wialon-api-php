@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Tests\TestCase;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItem;
 
 #[CoversClass(GisIntelligentSearchItem::class)]
 class GisIntelligentSearchItemTest extends TestCase

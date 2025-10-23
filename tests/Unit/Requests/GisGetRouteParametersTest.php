@@ -14,7 +14,7 @@ namespace Tests\Unit\Requests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
-use Xint0\WialonPhp\Requests\GisGetRouteParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisGetRouteParameters;
 
 #[CoversClass(GisGetRouteParameters::class)]
 class GisGetRouteParametersTest extends TestCase

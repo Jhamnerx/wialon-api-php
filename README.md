@@ -1,60 +1,62 @@
-# xint0/wialon-php
+# jhamnerx/wialon-api-php
 
-Wialon API client.
+Cliente PHP para la API de Wialon.
 
-## Installation
+> **Nota:** Este paquete es un fork de [xint0/wialon-php](https://gitlab.com/xint0-open-source/wialon-php) publicado únicamente para uso personal en proyectos propios. Se le han realizado mejoras y actualizaciones específicas para necesidades particulares.
 
-### Requirements
+## Instalación
 
-- PHP 7.4 or later.
-- PSR-18 HTTP client implementation.
+### Requisitos
 
-### Install using Composer
+- PHP 8.1 o superior.
+- Implementación de cliente HTTP PSR-18.
 
-Install with Guzzle 7 adapter:
+### Instalar usando Composer
 
-```bash
-composer require xint0/wialon-php php-http/guzzle7-adapter
-```
-
-If you already have a PSR-18 client in your project, you can install only the Wialon API client:
+Instalar con el adaptador Guzzle 7:
 
 ```bash
-composer require xint0/wialon-php
+composer require jhamnerx/wialon-api-php php-http/guzzle7-adapter
 ```
 
-## How to use
+Si ya tienes un cliente PSR-18 en tu proyecto, puedes instalar solo el cliente de la API de Wialon:
 
-### Token authentication
+```bash
+composer require jhamnerx/wialon-api-php
+```
 
-First follow the instructions in the Wialon SDK documentation to obtain an authentication token.
+## Cómo usar
 
-### Login to Wialon service
+### Autenticación con token
+
+Primero sigue las instrucciones en la documentación del SDK de Wialon para obtener un token de autenticación.
+
+### Iniciar sesión en el servicio Wialon
 
 ```php
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
-// You can specify a custom host.
+// Puedes especificar un host personalizado.
 $baseUri = 'https://hst-api.wialon.com';
 
-$wialon = new Wialon($baseUri)
+$wialon = new Wialon($baseUri);
 
 try {
-    $token = 'your authentication token';
+    $token = 'tu token de autenticación';
     $wialon->login($token);
-    // After logging in to service a session ID is returned.
-    $wialon->sessionId()
+    // Después de iniciar sesión se retorna un ID de sesión.
+    $wialon->sessionId();
 } catch (WialonException $exception) {
-    // WialonException is thrown when request fails or service returns error response.
+    // WialonException se lanza cuando la petición falla o el servicio retorna un error.
 }
 ```
 
-### Logout
+### Cerrar sesión
 
 ```php
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 $token = 'token';
 
@@ -63,14 +65,14 @@ $wialon = new Wialon();
 $wialon->login($token);
 $wialon->logout();
 
-$wialon->sessionId(); // Returns `null` after logging out.
+$wialon->sessionId(); // Retorna `null` después de cerrar sesión.
 ```
 
-### Get unit by name
+### Obtener unidad por nombre
 
 ```php
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 $token = 'token';
 
@@ -78,14 +80,14 @@ $wialon = new Wialon();
 
 $wialon->login($token);
 
-$data = $wialon->unitByName('Unit name'); // Returns associative array with response data.
+$data = $wialon->unitByName('Nombre de unidad'); // Retorna un array asociativo con los datos de respuesta.
 ```
 
-### Get location by coordinates
+### Obtener ubicación por coordenadas
 
 ```php
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 $token = 'token';
 
@@ -96,14 +98,38 @@ $wialon->login($token);
 $longitude = -111.004287;
 $latitude = 30.6141861;
 $format = '32100';
-$data = $wialon->getLocations($longitude, $latitude, $format); // Returns associative array with response data.
+$data = $wialon->getLocations($longitude, $latitude, $format); // Retorna un array asociativo con los datos de respuesta.
 
 /*
 $data == ["Magdalena, Sonora, Mexico"]
 */
 ```
 
-## License
+### Buscar múltiples unidades por IDs
 
-The Wialon API client is open source software licensed under the
-[MIT license](https://gitlab.com/xint0-open-source/wialon-php/-/blob/main/LICENSE).
+```php
+use Jhamnerx\WialonApiPhp\Wialon;
+
+$wialon = new Wialon();
+$wialon->login($token);
+
+// Array de IDs de dispositivos
+$devices_actives = ['123456', '789012', '345678'];
+
+// Convertir a string con separador |
+$propValueMask = implode('|', $devices_actives); // "123456|789012|345678"
+
+// Buscar todas las unidades con esos IDs
+$response = $wialon->searchItems('avl_unit', 'sys_id', $propValueMask);
+
+// $response['items'] contendrá todas las unidades que coincidan
+```
+
+## Licencia
+
+El cliente de la API de Wialon es software de código abierto licenciado bajo la
+[licencia MIT](https://github.com/jhamnerx/wialon-api-php/blob/main/LICENSE).
+
+## Créditos
+
+Este paquete es un fork de [xint0/wialon-php](https://gitlab.com/xint0-open-source/wialon-php) creado por Rogelio Jacinto. Agradecemos su trabajo original que sirvió como base para este proyecto.

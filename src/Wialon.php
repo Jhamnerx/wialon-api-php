@@ -1,18 +1,18 @@
 <?php
 
 /**
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
- * Wialon API client.
+ * Cliente API de Wialon.
  *
- * @author Rogelio Jacinto
- * @copyright 2022 Rogelio Jacinto
- * @license https://gitlab.com/xint0-open-source/wialon-php/-/blob/main/LICENSE MIT License
+ * @author Jhamner
+ * @copyright 2025 Jhamner
+ * @license https://github.com/jhamnerx/wialon-api-php/blob/main/LICENSE MIT License
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp;
+namespace Jhamnerx\WialonApiPhp;
 
 use InvalidArgumentException;
 use JsonException;
@@ -21,35 +21,35 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
-use Xint0\WialonPhp\Factories\HttpClientFactory;
-use Xint0\WialonPhp\Factories\RequestFactory;
-use Xint0\WialonPhp\Requests\AddressFormat;
-use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
-use Xint0\WialonPhp\Requests\GisGetRouteParameters;
-use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
-use Xint0\WialonPhp\Responses\GisRoute;
-use Xint0\WialonPhp\Responses\WialonResponse;
+use Jhamnerx\WialonApiPhp\Factories\HttpClientFactory;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Requests\AddressFormat;
+use Jhamnerx\WialonApiPhp\Requests\GisGeocodeRequestParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisGetRouteParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisIntelligentSearchParameters;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItems;
+use Jhamnerx\WialonApiPhp\Responses\GisRoute;
+use Jhamnerx\WialonApiPhp\Responses\WialonResponse;
 
 class Wialon
 {
     private ClientInterface $httpClient;
     private RequestFactory $requestFactory;
     private ?string $sessionId = null;
-    /** @var array<string,mixed>|null User data */
+    /** @var array<string,mixed>|null Datos del usuario */
     private ?array $user = null;
 
     /**
-     * Creates a new instance of the Wialon service.
+     * Crea una nueva instancia del servicio Wialon.
      *
-     * @param  string|UriInterface|null  $baseUri  Optional custom service base
-     * URI. If not specified the service base URI is
+     * @param  string|UriInterface|null  $baseUri  URI base personalizada opcional
+     * del servicio. Si no se especifica, la URI base del servicio es
      * `https://hst-api.wialon.com`.
-     * @param  ClientInterface|null  $client  Optional PSR-7 HTTP client
-     * implementation. If not specified the service tries to discover an
-     * implementation.
+     * @param  ClientInterface|null  $client  Implementación opcional de cliente
+     * HTTP PSR-7. Si no se especifica, el servicio intenta descubrir una
+     * implementación.
      *
-     * @throws InvalidArgumentException When `$baseUri` is not valid.
+     * @throws InvalidArgumentException Cuando `$baseUri` no es válida.
      */
     public function __construct(UriInterface|string $baseUri = null, ?ClientInterface $client = null)
     {
@@ -58,15 +58,15 @@ class Wialon
     }
 
     /**
-     * Gets or sets the service base URI.
+     * Obtiene o establece la URI base del servicio.
      *
-     * When the optional `$new_uri` value parameter is specified the service
-     * base URI is updated if valid.
+     * Cuando se especifica el parámetro opcional `$new_uri`, la URI base del
+     * servicio se actualiza si es válida.
      *
-     * If the `$new_uri` value is not valid or is `null` (not specified) the
-     * service base URI is not updated.
+     * Si el valor `$new_uri` no es válido o es `null` (no especificado), la
+     * URI base del servicio no se actualiza.
      *
-     * @param  string|UriInterface|null  $new_uri  The new service base URI value.
+     * @param  string|UriInterface|null  $new_uri  El nuevo valor de URI base del servicio.
      *
      * @return UriInterface
      */
@@ -76,7 +76,7 @@ class Wialon
     }
 
     /**
-     * Returns list of geofences available in the specified resource.
+     * Retorna la lista de geocercas disponibles en el recurso especificado.
      *
      * @param  int  $resource_id
      * @param  array  $ids
@@ -84,10 +84,10 @@ class Wialon
      *
      * @return array<int,array<string,mixed>>
      *
-     * @throws WialonException When there is no active session.
-     * @throws WialonException When request fails.
-     * @throws WialonException When response status is not success.
-     * @throws WialonException When response contains service error code.
+     * @throws WialonException Cuando no hay una sesión activa.
+     * @throws WialonException Cuando la petición falla.
+     * @throws WialonException Cuando el estado de respuesta no es exitoso.
+     * @throws WialonException Cuando la respuesta contiene código de error del servicio.
      * @throws JsonException
      */
     public function geofencesByResourceId(int $resource_id, array $ids = [], int $flags = 0x10): array
@@ -101,7 +101,7 @@ class Wialon
     }
 
     /**
-     * Returns list of location addresses based on the specified position.
+     * Retorna la lista de direcciones de ubicación basadas en la posición especificada.
      *
      * @param  float  $longitude
      * @param  float  $latitude
@@ -109,9 +109,9 @@ class Wialon
      *
      * @return array<int,string>
      *
-     * @throws WialonException When there is no active session; or when request fails; or when response status is not
-     * the success code; or when response contains error code.
-     * @throws JsonException When response body fails to be parsed as JSON.
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
      */
     public function getLocations(float $longitude, float $latitude, string $format = '54321'): array
     {
@@ -122,13 +122,13 @@ class Wialon
     }
 
     /**
-     * Returns list of units.
+     * Retorna la lista de unidades.
      *
      * @return array<string,mixed>
      *
-     * @throws WialonException When there is no active session; or when request fails; or when response status is not
-     * the success code; or when response contains error code.
-     * @throws JsonException When response body fails to be parsed as JSON.
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
      */
     public function getUnits(): array
     {
@@ -141,8 +141,8 @@ class Wialon
                 'sortType' => 'sys_name',
                 'propType' => '',
             ],
-            'force' => 0,
-            'flags' => 0x105,
+            'force' => 1,
+            'flags' => 273, //Advanced properties (256) +  Unit image (16) + General properties (1)
             'from' => 0,
             'to' => 0,
         ];
@@ -151,11 +151,11 @@ class Wialon
     }
 
     /**
-     * Returns route between two points.
+     * Retorna la ruta entre dos puntos.
      *
      * @return WialonResponse<GisRoute>
-     * @throws WialonException When there is no active session; or when request fails; or when response status is not
-     * the success code; or when response contains error code.
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
      * @noinspection PhpDocMissingThrowsInspection
      */
     public function gisGetRoute(
@@ -179,10 +179,10 @@ class Wialon
     }
 
     /**
-     * Searches coordinates for the specified address phrase.
+     * Busca coordenadas para la frase de dirección especificada.
      *
      * @return WialonResponse<GisIntelligentSearchItems>
-     * @throws WialonException When there is no active session;
+     * @throws WialonException Cuando no hay una sesión activa.
      */
     public function gisIntelligentSearch(
         string $phrase,
@@ -197,7 +197,7 @@ class Wialon
     }
 
     /**
-     * Returns the HTTP client used to send requests to the Wialon web service.
+     * Retorna el cliente HTTP utilizado para enviar peticiones al servicio web Wialon.
      *
      * @return ClientInterface
      */
@@ -207,16 +207,16 @@ class Wialon
     }
 
     /**
-     * Login to Wialon service.
+     * Iniciar sesión en el servicio Wialon.
      *
-     * Returns `true` on success; `false` when service request fails.
+     * Retorna `true` en caso de éxito; `false` cuando la petición del servicio falla.
      *
      * @param  string  $token
      *
      * @return bool
      *
-     * @throws WialonException When request fails; or when response status is not success;
-     * or when response contains error code.
+     * @throws WialonException Cuando la petición falla; o cuando el estado de respuesta no es exitoso;
+     * o cuando la respuesta contiene código de error.
      * @throws JsonException
      */
     public function login(string $token): bool
@@ -227,12 +227,12 @@ class Wialon
     }
 
     /**
-     * Ends the current active session.
+     * Termina la sesión activa actual.
      *
      * @return void
      *
-     * @throws WialonException When there is no active session; or when request fails;
-     * or when response status is not success; or when response contains error code.
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla;
+     * o cuando el estado de respuesta no es exitoso; o cuando la respuesta contiene código de error.
      * @throws JsonException
      */
     public function logout(): void
@@ -243,7 +243,79 @@ class Wialon
     }
 
     /**
-     * Returns the current session identifier; `null` when there is no current session.
+     * Obtiene la lista de tokens del usuario actual o de un subusuario
+     *
+     * @param int|null $userId ID del subusuario (opcional)
+     *
+     * @return array<int,array<string,mixed>> Lista de tokens
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function tokenList(?int $userId = null): array
+    {
+        $this->validateSession();
+        $params = [];
+        if ($userId !== null) {
+            $params['userId'] = $userId;
+        }
+        $response = $this->sendRequest($this->requestFactory->makeTokenListRequest($params, $this->sessionId));
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Crea, edita o elimina un token
+     *
+     * @param string $callMode Modo de operación: 'create', 'update' o 'delete'
+     * @param string|null $h Nombre del token (72 caracteres, requerido para update/delete)
+     * @param string|null $app Nombre de la aplicación (requerido para create/update)
+     * @param int|null $at Tiempo de activación del token en UNIX timestamp (0 para activación inmediata, requerido para create/update)
+     * @param int|null $dur Duración del token en segundos después de la activación (0 para duración infinita, requerido para create/update)
+     * @param int|null $fl Flags de acceso (requerido para create/update)
+     * @param string|null $p Parámetros personalizados como JSON string (requerido para create/update)
+     * @param array<int>|null $items Lista de IDs de elementos a los que el token otorga acceso
+     * @param int|null $userId ID del subusuario para gestionar tokens de otros usuarios
+     * @param bool $deleteAll Si es true, elimina todos los tokens creados (solo para callMode='delete')
+     *
+     * @return array<string,mixed> Datos del token creado/actualizado
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function tokenUpdate(
+        string $callMode,
+        ?string $h = null,
+        ?string $app = null,
+        ?int $at = null,
+        ?int $dur = null,
+        ?int $fl = null,
+        ?string $p = null,
+        ?array $items = null,
+        ?int $userId = null,
+        bool $deleteAll = false
+    ): array {
+        $this->validateSession();
+
+        $params = ['callMode' => $callMode];
+
+        if ($userId !== null) $params['userId'] = $userId;
+        if ($h !== null) $params['h'] = $h;
+        if ($app !== null) $params['app'] = $app;
+        if ($at !== null) $params['at'] = $at;
+        if ($dur !== null) $params['dur'] = $dur;
+        if ($fl !== null) $params['fl'] = $fl;
+        if ($p !== null) $params['p'] = $p;
+        if ($items !== null) $params['items'] = $items;
+        if ($deleteAll) $params['deleteAll'] = $deleteAll;
+
+        $response = $this->sendRequest($this->requestFactory->makeTokenUpdateRequest($params, $this->sessionId));
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Retorna el identificador de sesión actual; `null` cuando no hay sesión actual.
      *
      * @return string|null
      */
@@ -253,17 +325,18 @@ class Wialon
     }
 
     /**
-     * Returns list of units that match the specified name pattern.
+     * Retorna la lista de unidades que coinciden con el patrón de nombre especificado.
      *
      * @param  string  $name
+     * @param  int  $flags
      *
      * @return array<int,array<string,mixed>>
      *
-     * @throws WialonException When request fails; or when response code is not success;
-     * or when response contains error code.
+     * @throws WialonException Cuando la petición falla; o cuando el código de respuesta no es exitoso;
+     * o cuando la respuesta contiene código de error.
      * @throws JsonException
      */
-    public function unitByName(string $name): array
+    public function unitByName(string $name, $flags = 0x411): array
     {
         $this->validateSession();
         $params = [
@@ -276,7 +349,7 @@ class Wialon
                 'or_logic' => false,
             ],
             'force' => 1,
-            'flags' => 0x411,
+            'flags' => $flags,
             'from' => 0,
             'to' => 0,
         ];
@@ -285,11 +358,285 @@ class Wialon
     }
 
     /**
+     * Executes a report based on the provided template ID and time range.
+     *
+     * @param int $templateId The ID of the report template to use. Default is 21.
+     * @param int $from The start time for the report in Unix timestamp format.
+     * @param int $to The end time for the report in Unix timestamp format.
+     * @param int|null $objectId The ID of the object to generate the report for. Default is null.
+     * @param int $flags Additional flags for report execution. Default is 16777216.
+     *
+     * @return mixed The result of the report execution.
+     */
+    public function execReport($templateId = 21, int $from, int $to, int $objectId =  null, int $flags = 16777216)
+    {
+
+        $this->validateSession();
+
+        $params = [
+            'reportResourceId' => '401615271',
+            'reportTemplateId' => $templateId,
+            'reportTemplate' => 'null',
+            'reportObjectId' => $objectId,
+            'reportObjectSecId' => 0,
+            'interval' => [
+                'from' => $from,
+                'to' => $to,
+                'flags' => $flags,
+            ],
+        ];
+
+        $response = $this->sendRequest($this->requestFactory->makeExecReportRequest($params, $this->sessionId));
+
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Selects result rows from a report within a specified time range.
+     *
+     * @param int $from The start row index for the report.
+     * @param int $to The end row index for the report.
+     * @param int $level The level of detail for the report (default is 0).
+     * @param int $unitInfo The unit information flag (default is 1).
+     * @return array The selected result rows from the report.
+     */
+    public function selectResultRowsReport(int $from, int $to, int $level = 0, int $unitInfo = 1)
+    {
+        $this->validateSession();
+
+        $params = [
+            'tableIndex' => 0,
+            'config' => [
+                'type' => 'range',
+                'data' => [
+                    'from' => $from,
+                    'to' => $to,
+                    'level' => $level,
+                    'unitInfo' => $unitInfo,
+                ],
+            ],
+        ];
+
+        $response = $this->sendRequest($this->requestFactory->makeSelectResultRowsReportRequest($params, $this->sessionId));
+
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    public function cleanupResultsReport()
+    {
+        $this->validateSession();
+
+        $params = [];
+
+        $response = $this->sendRequest($this->requestFactory->makeSelectResultRowsReportRequest($params, $this->sessionId));
+
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Carga mensajes para un intervalo específico en el cargador de mensajes
+     *
+     * @param int $itemId ID de la unidad o recurso
+     * @param int $timeFrom Inicio del intervalo (timestamp Unix)
+     * @param int $timeTo Fin del intervalo (timestamp Unix)
+     * @param int $flags Flags para cargar mensajes (por defecto: 1)
+     * @param int $flagsMask Máscara de flags (por defecto: 65281)
+     * @param int $loadCount Número de mensajes a retornar (por defecto: 0xffffffff para todos)
+     *
+     * @return array<string,mixed>
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function loadInterval(int $itemId, int $timeFrom, int $timeTo, int $flags = 1, int $flagsMask = 65281, int $loadCount = 0xffffffff): array
+    {
+
+        $this->validateSession();
+        $params = [
+            'itemId' => $itemId,
+            'timeFrom' => $timeFrom,
+            'timeTo' => $timeTo,
+            'flags' => $flags,
+            'flagsMask' => $flagsMask,
+            'loadCount' => $loadCount,
+        ];
+        $response = $this->sendRequest($this->requestFactory->makeLoadIntervalRequest($params, $this->sessionId));
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Obtiene mensajes del cargador de mensajes
+     *
+     * @param int|null $indexFrom Índice del primer mensaje solicitado
+     * @param int|null $indexTo Índice del último mensaje solicitado
+     * @param int|null $timeFrom Inicio del intervalo
+     * @param int|null $timeTo Fin del intervalo
+     * @param string|null $filter Filtro, buscar en parámetros pos y p
+     * @param int $flags Flags para cargar mensajes (por defecto: 0)
+     * @param int $flagsMask Máscara de flags (por defecto: 0)
+     * @param int $loadCount Número de mensajes a retornar (por defecto: 0xffffffff para todos)
+     *
+     * @return array<int,array<string,mixed>>
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function getMessages(?int $indexFrom = null, ?int $indexTo = null, ?int $timeFrom = null, ?int $timeTo = null, ?string $filter = null, int $flags = 0, int $flagsMask = 0, int $loadCount = 0xffffffff): array
+    {
+        $this->validateSession();
+        $params = [];
+
+        if ($indexFrom !== null) $params['indexFrom'] = $indexFrom;
+        if ($indexTo !== null) $params['indexTo'] = $indexTo;
+        if ($timeFrom !== null) $params['timeFrom'] = $timeFrom;
+        if ($timeTo !== null) $params['timeTo'] = $timeTo;
+        if ($filter !== null) $params['filter'] = $filter;
+        if ($flags !== 0) $params['flags'] = $flags;
+        if ($flagsMask !== 0) $params['flagsMask'] = $flagsMask;
+        if ($loadCount !== 0xffffffff) $params['loadCount'] = $loadCount;
+
+        $response = $this->sendRequest($this->requestFactory->makeGetMessagesRequest($params, $this->sessionId));
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Descarga mensajes cargados con messages/load_interval
+     *
+     * @return int Número de mensajes descargados
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function unload(): int
+    {
+        $this->validateSession();
+        $response = $this->sendRequest($this->requestFactory->makeUnloadRequest($this->sessionId));
+        $data = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        // unload retorna un int, no un array
+        return is_int($data) ? $data : 0;
+    }
+
+    /**
+     * Busca un elemento por su ID
+     *
+     * @param int $id ID del elemento
+     * @param int $flags Flags con propiedades para el resultado (por defecto: 1)
+     *
+     * @return array<string,mixed>
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function searchItem(int $id, int $flags = 1): array
+    {
+        $this->validateSession();
+        $params = [
+            'id' => $id,
+            'flags' => $flags,
+        ];
+        $response = $this->sendRequest($this->requestFactory->makeSearchItemRequest($params, $this->sessionId));
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Busca elementos por propiedades específicas
+     *
+     * Este método simplifica la búsqueda de elementos en Wialon. Solo necesitas especificar
+     * el tipo de elemento, la propiedad a buscar y el valor de búsqueda.
+     *
+     * Ejemplos de uso:
+     * - Buscar unidad por nombre: searchItems('avl_unit', 'sys_name', 'Unit123')
+     * - Buscar con wildcard: searchItems('avl_unit', 'sys_name', 'Test*')
+     * - Buscar por ID: searchItems('avl_unit', 'sys_id', '123456')
+     * - Buscar recursos: searchItems('avl_resource', 'sys_name', 'Resource*')
+     * - Buscar usuarios: searchItems('user', 'sys_name', 'admin')
+     *
+     * @param string $itemsType Tipo de elemento: avl_unit, avl_resource, user, avl_route, etc.
+     * @param string $propName Propiedad a buscar: sys_name, sys_id, sys_unique_id, etc.
+     * @param string $propValueMask Valor o máscara de búsqueda (soporta wildcards: *, >, <, =)
+     * @param int $flags Flags con propiedades (por defecto: 273 = 1+16+256)
+     *
+     * @return array<string,mixed> Resultado con items encontrados, searchSpec, totalItemsCount, etc.
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function searchItems(string $itemsType, string $propName, string $propValueMask, int $flags = 273): array
+    {
+        $this->validateSession();
+        $params = [
+            'spec' => [
+                'itemsType' => $itemsType,
+                'propName' => $propName,
+                'propValueMask' => $propValueMask,
+                'sortType' => $propName,
+            ],
+            'force' => 1,
+            'flags' => $flags,
+            'from' => 0,
+            'to' => 0,
+        ];
+        $response = $this->sendRequest($this->requestFactory->makeSearchItemsRequest($params, $this->sessionId));
+        return $this->validateAndDecodeResponse($response);
+    }
+
+    /**
+     * Función personalizada que obtiene el último mensaje y ubicación de una unidad por nombre
+     *
+     * @param string $unitName Nombre de la unidad a buscar
+     *
+     * @return array<string,mixed>|null Array con la unidad, sensores, contadores y último mensaje, o null si no se encuentra
+     *
+     * @throws WialonException Cuando no hay una sesión activa; o cuando la petición falla; o cuando el estado 
+     * de respuesta no es el código de éxito; o cuando la respuesta contiene código de error.
+     * @throws JsonException Cuando el cuerpo de respuesta no puede ser parseado como JSON.
+     */
+    public function lastMessageAndLocation(string $unitName): ?array
+    {
+        $this->validateSession();
+
+        // Buscar la unidad por nombre usando searchItems con flags específicos
+        // Flags: 0x00000400 + 0x00001000 + 0x00002000 + 0x00000001 = 1024 + 4096 + 8192 + 1 = 13313
+        $flags = 1024 + 4096 + 8192 + 1; // 13313
+
+        $searchResult = $this->searchItems('avl_unit', 'sys_name', $unitName, $flags);
+
+        if (empty($searchResult['items'])) {
+            return null; // No se encontró la unidad
+        }
+
+        $unit = $searchResult['items'][0];
+
+        // Extraer información de ubicación del último mensaje si está disponible
+        $location = null;
+        if (isset($unit['pos'])) {
+            $location = [
+                'lat' => $unit['pos']['y'],
+                'lng' => $unit['pos']['x'],
+                'speed' => $unit['pos']['s'] ?? 0,
+                'course' => $unit['pos']['c'] ?? 0
+            ];
+        }
+
+        return [
+            'unit' => $unit,
+            'location' => $location,
+            'sensors' => $unit['sns'] ?? [],
+            'counters' => $unit['cneh'] ?? [],
+            'last_message' => $unit['lmsg'] ?? null
+        ];
+    }
+    /**
      * @param  RequestInterface  $request
      *
      * @return ResponseInterface
      *
-     * @throws WialonException When HTTP request fails.
+     * @throws WialonException Cuando la petición HTTP falla.
      */
     private function sendRequest(RequestInterface $request): ResponseInterface
     {
@@ -316,7 +663,7 @@ class Wialon
      *
      * @return void
      *
-     * @throws InvalidArgumentException When `$baseUri` is not valid.
+     * @throws InvalidArgumentException Cuando `$baseUri` no es válida.
      */
     private function initializeRequestFactory(UriInterface|string $baseUri = null): void
     {
@@ -324,11 +671,11 @@ class Wialon
     }
 
     /**
-     * Verifies session ID is valid.
+     * Verifica que el ID de sesión sea válido.
      *
      * @return void
      *
-     * @throws WialonException When session ID is `null`.
+     * @throws WialonException Cuando el ID de sesión es `null`.
      */
     private function validateSession(): void
     {
@@ -352,8 +699,8 @@ class Wialon
      *
      * @return array<int,string|array<string,mixed>>
      *
-     * @throws WialonException When response HTTP status code is not success;
-     * or when response contains error code.
+     * @throws WialonException Cuando el código de estado HTTP de respuesta no es exitoso;
+     * o cuando la respuesta contiene código de error.
      */
     private function parseGetLocationsResponse(ResponseInterface $response): array
     {
@@ -365,8 +712,8 @@ class Wialon
      *
      * @return void
      *
-     * @throws WialonException When response HTTP status code is not success;
-     * or when response contains error code.
+     * @throws WialonException Cuando el código de estado HTTP de respuesta no es exitoso;
+     * o cuando la respuesta contiene código de error.
      */
     private function parseLoginResponse(ResponseInterface $response): void
     {
@@ -380,8 +727,8 @@ class Wialon
      *
      * @return void
      *
-     * @throws WialonException When response HTTP status code is not success;
-     * or when response contains error code.
+     * @throws WialonException Cuando el código de estado HTTP de respuesta no es exitoso;
+     * o cuando la respuesta contiene código de error.
      */
     private function parseLogoutResponse(ResponseInterface $response): void
     {
@@ -397,8 +744,8 @@ class Wialon
      *
      * @return array<int,array<string,mixed>>
      *
-     * @throws WialonException When response HTTP status code is not success;
-     * or when response contains error code.
+     * @throws WialonException Cuando el código de estado HTTP de respuesta no es exitoso;
+     * o cuando la respuesta contiene código de error.
      */
     private function parseUnitByNameResponse(ResponseInterface $response): array
     {
@@ -410,8 +757,8 @@ class Wialon
      *
      * @return array<int,string|array<string,mixed>>|array<string,mixed>
      *
-     * @throws WialonException When response HTTP status code is not success;
-     * or when response body has error code.
+     * @throws WialonException Cuando el código de estado HTTP de respuesta no es exitoso;
+     * o cuando el cuerpo de respuesta tiene código de error.
      */
     private function validateAndDecodeResponse(ResponseInterface $response): array
     {
@@ -426,7 +773,7 @@ class Wialon
      *
      * @return void
      *
-     * @throws WialonException When HTTP response status code is not success.
+     * @throws WialonException Cuando el código de estado HTTP de respuesta no es exitoso.
      */
     private function validateResponseStatusCode(int $http_status_code): void
     {
@@ -444,13 +791,13 @@ class Wialon
     }
 
     /**
-     * Validates if response data contains error code.
+     * Valida si los datos de respuesta contienen código de error.
      *
      * @param  array<string,mixed>  $data
      *
      * @return void
      *
-     * @throws WialonException When response data contains error code.
+     * @throws WialonException Cuando los datos de respuesta contienen código de error.
      */
     private function validateResponseError(array $data): void
     {

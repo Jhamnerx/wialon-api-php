@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Tests\TestCase;
-use Xint0\WialonPhp\Responses\GisRoute;
+use Jhamnerx\WialonApiPhp\Responses\GisRoute;
 
 #[CoversClass(GisRoute::class)]
 class GisRouteTest extends TestCase

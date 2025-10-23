@@ -26,12 +26,12 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
-use Xint0\WialonPhp\Factories\RequestFactory;
-use Xint0\WialonPhp\Requests\GisGetRouteParameters;
-use Xint0\WialonPhp\Responses\GisRoute;
-use Xint0\WialonPhp\Responses\WialonResponse;
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Requests\GisGetRouteParameters;
+use Jhamnerx\WialonApiPhp\Responses\GisRoute;
+use Jhamnerx\WialonApiPhp\Responses\WialonResponse;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 #[CoversClass(Wialon::class)]
 #[UsesClass(WialonException::class)]

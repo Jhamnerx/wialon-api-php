@@ -20,7 +20,7 @@ use Http\Mock\Client;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Xint0\WialonPhp\Factories\HttpClientFactory;
+use Jhamnerx\WialonApiPhp\Factories\HttpClientFactory;
 
 #[CoversClass(HttpClientFactory::class)]
 class HttpClientFactoryTest extends TestCase

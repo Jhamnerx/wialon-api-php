@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Requests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
+use Jhamnerx\WialonApiPhp\Requests\GisIntelligentSearchParameters;
 use Tests\TestCase;
 
 #[CoversClass(GisIntelligentSearchParameters::class)]

@@ -29,11 +29,11 @@ use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
 use Throwable;
-use Xint0\WialonPhp\Factories\RequestFactory;
-use Xint0\WialonPhp\Requests\AddressFormat;
-use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Requests\AddressFormat;
+use Jhamnerx\WialonApiPhp\Requests\GisGeocodeRequestParameters;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 #[CoversClass(Wialon::class)]
 #[UsesClass(RequestFactory::class)]

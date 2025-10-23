@@ -26,13 +26,13 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
-use Xint0\WialonPhp\Factories\RequestFactory;
-use Xint0\WialonPhp\Requests\GisIntelligentSearchParameters;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
-use Xint0\WialonPhp\Responses\WialonResponse;
-use Xint0\WialonPhp\Wialon;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Factories\RequestFactory;
+use Jhamnerx\WialonApiPhp\Requests\GisIntelligentSearchParameters;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItem;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItems;
+use Jhamnerx\WialonApiPhp\Responses\WialonResponse;
+use Jhamnerx\WialonApiPhp\Wialon;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 #[CoversClass(Wialon::class)]
 #[UsesClass(RequestFactory::class)]

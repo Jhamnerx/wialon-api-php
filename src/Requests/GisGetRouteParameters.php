@@ -1,16 +1,16 @@
 <?php
 
 /*
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
  * Wialon API client
  *
- * Copyright (c) 2023. Rogelio Jacinto
+ * Copyright (c) 2025. Jhamner
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp\Requests;
+namespace Jhamnerx\WialonApiPhp\Requests;
 
 class GisGetRouteParameters
 {
@@ -21,8 +21,7 @@ class GisGetRouteParameters
         public readonly float $longitudeTwo,
         public readonly int $flags,
         public readonly int $userId,
-    ) {
-    }
+    ) {}
 
     public function urlEncode(): string
     {

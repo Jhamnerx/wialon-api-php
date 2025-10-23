@@ -1,21 +1,21 @@
 <?php
 
 /*
- * xint0/wialon-php
+ * jhamnerx/wialon-api-php
  *
  * Wialon API client
  *
- * Copyright (c) 2023. Rogelio Jacinto
+ * Copyright (c) 2025. Jhamner
  */
 
 declare(strict_types=1);
 
-namespace Xint0\WialonPhp\Responses;
+namespace Jhamnerx\WialonApiPhp\Responses;
 
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Xint0\WialonPhp\Contracts\ResponseData;
+use Jhamnerx\WialonApiPhp\Contracts\ResponseData;
 
 class GisRoute implements ResponseData
 {

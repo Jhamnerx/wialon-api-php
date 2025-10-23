@@ -16,8 +16,8 @@ namespace Tests\Unit\Requests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use Xint0\WialonPhp\Requests\AddressFormat;
-use Xint0\WialonPhp\Requests\GisGeocodeRequestParameters;
+use Jhamnerx\WialonApiPhp\Requests\AddressFormat;
+use Jhamnerx\WialonApiPhp\Requests\GisGeocodeRequestParameters;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(GisGeocodeRequestParameters::class)]

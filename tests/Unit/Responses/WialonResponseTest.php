@@ -19,11 +19,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Http\Message\ResponseInterface;
 use Tests\Concerns\ProvidesServiceErrors;
 use Tests\TestCase;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItem;
-use Xint0\WialonPhp\Responses\GisIntelligentSearchItems;
-use Xint0\WialonPhp\Responses\GisRoute;
-use Xint0\WialonPhp\Responses\WialonResponse;
-use Xint0\WialonPhp\WialonException;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItem;
+use Jhamnerx\WialonApiPhp\Responses\GisIntelligentSearchItems;
+use Jhamnerx\WialonApiPhp\Responses\GisRoute;
+use Jhamnerx\WialonApiPhp\Responses\WialonResponse;
+use Jhamnerx\WialonApiPhp\WialonException;
 
 #[CoversClass(WialonResponse::class)]
 #[UsesClass(GisRoute::class)]
